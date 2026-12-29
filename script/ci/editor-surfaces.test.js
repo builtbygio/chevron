@@ -5,6 +5,7 @@ const assert = require('assert');
 const { fork } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { makeTempDir } = require('../lib/temp-dir');
 
 const { rowForY, viewportBox, sampleStep, minimapScale, scopeColor } = require('../../packages/minimap/lib/layout');
@@ -13,6 +14,7 @@ const { parseRemote } = require('../../packages/remote-edit/lib/remote-spec');
 const { validateRemote, scpSpec } = require('../../src/main-process/ssh-policy');
 const { validateProgram, validateBreakpoints } = require('../../src/main-process/debug-policy');
 const { DebugClient } = require('../../src/main-process/debug-client');
+const { scriptUrlPattern } = require('../../src/main-process/workers/node-debug-adapter');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ADAPTER = path.join(ROOT, 'src', 'main-process', 'workers', 'node-debug-adapter.js');
@@ -121,9 +123,23 @@ describe('debug program policy', () => {
 });
 
 describe('node debug adapter', () => {
+  it('matches a script URL however Node encodes it', () => {
+    const pattern = name =>
+      new RegExp(scriptUrlPattern(path.resolve('/tmp', name, 'x.js')));
+    const base = pathToFileURL(path.resolve('/tmp')).href;
+    assert.match(`${base}/a~[b]/x.js`, pattern('a~[b]'));
+    assert.match(`${base}/a%7E%5Bb%5D/x.js`, pattern('a~[b]'));
+    assert.doesNotMatch(`${base}/ab/x.js`, pattern('a~[b]'));
+    assert.doesNotMatch(`${base}/%7E/x.js`, pattern('%7E'));
+    assert.match(`${base}/%257E/x.js`, pattern('%7E'));
+  });
+
   it('stops on a breakpoint and can read a local', async () => {
     const dir = makeTempDir('chevron-dbg-');
-    const program = path.join(dir, 'add.js');
+    // Node encodes these characters in some file URLs and not in others.
+    const folder = path.join(dir, 'a~1 [b]');
+    fs.mkdirSync(folder);
+    const program = path.join(folder, 'add.js');
     fs.writeFileSync(
       program,
       'function add(a, b) {\n  return a + b;\n}\nconsole.log(add(1, 2));\n'

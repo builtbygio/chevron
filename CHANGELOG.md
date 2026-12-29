@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Chevron builds on Windows again, including with Visual Studio 2026.** Bootstrap uses the `node-gyp` that `script/` pins and works with Node under `C:\Program Files`. Build scripts no longer pass Windows separators to `glob`, which reads them as escapes and matched nothing.
 - **A Windows build can search a project and compile a user stylesheet.** ripgrep, dugite's git and the workers are unpacked from `app.asar`, and the base Less variables ship as Less.
+- **Breakpoints stop in a folder with `~`, `[` or `]` in its path.** Node writes those characters in a script's URL in two ways, and the JavaScript debugger only looked for one.
 
 ## [1.7.0] — 2026-11-10
 
