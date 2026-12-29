@@ -2,32 +2,26 @@
 setlocal
 set "CPM_ROOT=%~dp0.."
 set "CLI_JS=%CPM_ROOT%\lib\cli.js"
+set "PRODUCT="
 
-if defined CHEVRON_EXECUTABLE if exist "%CHEVRON_EXECUTABLE%" (
-  set ELECTRON_RUN_AS_NODE=1
-  "%CHEVRON_EXECUTABLE%" "%CLI_JS%" %*
-  exit /b %ERRORLEVEL%
-)
+if defined CHEVRON_EXECUTABLE if exist "%CHEVRON_EXECUTABLE%" set "PRODUCT=%CHEVRON_EXECUTABLE%"
+if defined PRODUCT goto run
+if defined ELECTRON_PATH if exist "%ELECTRON_PATH%" set "PRODUCT=%ELECTRON_PATH%"
+if defined PRODUCT goto run
 
-if defined ELECTRON_PATH if exist "%ELECTRON_PATH%" (
-  set ELECTRON_RUN_AS_NODE=1
-  "%ELECTRON_PATH%" "%CLI_JS%" %*
-  exit /b %ERRORLEVEL%
+REM Packaged: resources\app\cpm\bin is four folders below the executable.
+for %%e in (chevron chevron-beta chevron-nightly chevron-dev) do (
+  if exist "%~dp0..\..\..\..\%%e.exe" set "PRODUCT=%~dp0..\..\..\..\%%e.exe"
 )
-
-REM Packaged: resources\app\cpm\bin → ..\..\..\Chevron.exe
-if exist "%~dp0..\..\..\Chevron.exe" (
-  set ELECTRON_RUN_AS_NODE=1
-  "%~dp0..\..\..\Chevron.exe" "%CLI_JS%" %*
-  exit /b %ERRORLEVEL%
-)
-
-if exist "%~dp0..\..\..\chevron.exe" (
-  set ELECTRON_RUN_AS_NODE=1
-  "%~dp0..\..\..\chevron.exe" "%CLI_JS%" %*
-  exit /b %ERRORLEVEL%
-)
+if defined PRODUCT goto run
 
 echo cpm: warning: product Electron binary not found; using host node >&2
 node "%CLI_JS%" %*
+exit /b %ERRORLEVEL%
+
+REM Not inside an if (...) block: cmd fills in %ERRORLEVEL% there before the
+REM command runs, so every failure came back as 0.
+:run
+set ELECTRON_RUN_AS_NODE=1
+"%PRODUCT%" "%CLI_JS%" %*
 exit /b %ERRORLEVEL%

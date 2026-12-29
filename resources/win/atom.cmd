@@ -1,51 +1,55 @@
 @echo off
+REM Without SETLOCAL these variables stay in the console that ran this, and
+REM ELECTRON_RUN_AS_NODE there would stop Chevron from starting at all.
+SETLOCAL
 
+SET "CLI=%~dp0"
+SET "EXE=%~dp0..\..\<%= atomExeName %>"
 SET EXPECT_OUTPUT=
 SET WAIT=
 SET PSARGS=%*
 SET ELECTRON_ENABLE_LOGGING=
+SET ELECTRON_RUN_AS_NODE=
 SET ATOM_ADD=
 SET ATOM_NEW_WINDOW=
 
-FOR %%a IN (%*) DO (
-  IF /I "%%a"=="-f"                         SET EXPECT_OUTPUT=YES
-  IF /I "%%a"=="--foreground"               SET EXPECT_OUTPUT=YES
-  IF /I "%%a"=="-h"                         SET EXPECT_OUTPUT=YES
-  IF /I "%%a"=="--help"                     SET EXPECT_OUTPUT=YES
-  IF /I "%%a"=="-t"                         SET EXPECT_OUTPUT=YES
-  IF /I "%%a"=="--test"                     SET EXPECT_OUTPUT=YES
-  IF /I "%%a"=="--benchmark"                SET EXPECT_OUTPUT=YES
-  IF /I "%%a"=="--benchmark-test"           SET EXPECT_OUTPUT=YES
-  IF /I "%%a"=="-v"                         SET EXPECT_OUTPUT=YES
-  IF /I "%%a"=="--version"                  SET EXPECT_OUTPUT=YES
-  IF /I "%%a"=="--enable-electron-logging"  SET ELECTRON_ENABLE_LOGGING=YES
-  IF /I "%%a"=="-a"                         SET ATOM_ADD=YES
-  IF /I "%%a"=="--add"                      SET ATOM_ADD=YES
-  IF /I "%%a"=="-n"                         SET ATOM_NEW_WINDOW=YES
-  IF /I "%%a"=="--new-window"               SET ATOM_NEW_WINDOW=YES
-  IF /I "%%a"=="-w"           (
-    SET EXPECT_OUTPUT=YES
-    SET WAIT=YES
-  )
-  IF /I "%%a"=="--wait"       (
-    SET EXPECT_OUTPUT=YES
-    SET WAIT=YES
-  )
-)
+:parse
+IF "%~1"=="" GOTO parsed
+IF /I "%~1"=="-f"                         SET EXPECT_OUTPUT=YES
+IF /I "%~1"=="--foreground"               SET EXPECT_OUTPUT=YES
+IF /I "%~1"=="-h"                         SET EXPECT_OUTPUT=YES
+IF /I "%~1"=="--help"                     SET EXPECT_OUTPUT=YES
+IF /I "%~1"=="-t"                         SET EXPECT_OUTPUT=YES
+IF /I "%~1"=="--test"                     SET EXPECT_OUTPUT=YES
+IF /I "%~1"=="--benchmark"                SET EXPECT_OUTPUT=YES
+IF /I "%~1"=="--benchmark-test"           SET EXPECT_OUTPUT=YES
+IF /I "%~1"=="-v"                         SET EXPECT_OUTPUT=YES
+IF /I "%~1"=="--version"                  SET EXPECT_OUTPUT=YES
+IF /I "%~1"=="--enable-electron-logging"  SET ELECTRON_ENABLE_LOGGING=YES
+IF /I "%~1"=="-a"                         SET ATOM_ADD=YES
+IF /I "%~1"=="--add"                      SET ATOM_ADD=YES
+IF /I "%~1"=="-n"                         SET ATOM_NEW_WINDOW=YES
+IF /I "%~1"=="--new-window"               SET ATOM_NEW_WINDOW=YES
+IF /I "%~1"=="-w"                         SET WAIT=YES
+IF /I "%~1"=="--wait"                     SET WAIT=YES
+SHIFT
+GOTO parse
 
-IF "%ATOM_ADD%"=="YES" (
-  IF "%ATOM_NEW_WINDOW%"=="YES" (
-    SET EXPECT_OUTPUT=YES
-  )
-)
+:parsed
+IF "%ATOM_ADD%%ATOM_NEW_WINDOW%"=="YESYES" SET EXPECT_OUTPUT=YES
+IF "%WAIT%"=="YES" GOTO wait
+IF "%EXPECT_OUTPUT%"=="YES" GOTO foreground
 
-IF "%EXPECT_OUTPUT%"=="YES" (
-  IF "%WAIT%"=="YES" (
-    powershell -noexit "Start-Process -FilePath \"%~dp0\..\..\<%= atomExeName %>\" -ArgumentList \"--pid=$pid $env:PSARGS\" ; wait-event"
-    exit 0
-  ) ELSE (
-    "%~dp0\..\..\<%= atomExeName %>" %*
-  )
-) ELSE (
-  "%~dp0\..\app\apm\bin\node.exe" "%~dp0\atom.js" "<%= atomExeName %>" %*
-)
+REM Chevron ships no node.exe of its own: its executable is the Node.
+SET ELECTRON_RUN_AS_NODE=1
+"%EXE%" "%CLI%atom.js" "<%= atomExeName %>" %*
+EXIT /B %ERRORLEVEL%
+
+:foreground
+"%EXE%" %*
+EXIT /B %ERRORLEVEL%
+
+:wait
+REM Chevron kills this PowerShell, by its pid, when the window closes.
+powershell -NoProfile -NoExit "Start-Process -FilePath \"%EXE%\" -ArgumentList \"--pid=$pid $env:PSARGS\" ; Wait-Event"
+EXIT /B 0

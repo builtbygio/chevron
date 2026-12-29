@@ -19,6 +19,7 @@ packages/*/styles/custom-properties.less text eol=lf
 
 # Windows bash scripts are also Unix LF endings
 *.sh		eol=lf
+cpm/bin/cpm	eol=lf
 
 # The script executables should be LF so they can be edited on Windows
 script/bootstrap text eol=lf
