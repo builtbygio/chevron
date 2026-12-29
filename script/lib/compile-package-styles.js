@@ -168,7 +168,8 @@ module.exports = function() {
   // build -- the user stylesheet on every launch.
   const isVariableDefinition = file =>
     normalize(path.resolve(file)).includes(
-      normalize(path.join(appPath, 'static', 'variables')) + path.sep
+      // '/', not path.sep: normalize() has already made both sides slashes.
+      normalize(path.join(appPath, 'static', 'variables')) + '/'
     );
 
   for (const lessFilePath of glob

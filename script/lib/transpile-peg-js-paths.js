@@ -26,7 +26,8 @@ function getPathsToTranspile() {
           '**',
           '*.pegjs'
         ),
-        { nodir: true }
+        // path.join patterns have backslashes on Windows; not escapes.
+        { nodir: true, windowsPathsNoEscape: true }
       )
     );
   }

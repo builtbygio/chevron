@@ -6,7 +6,9 @@
  * Escape hatch: CHEVRON_SKIP_MKSNAPSHOT=1.
  */
 
-const path = require('path');
+// posix: path is only used to build glob patterns, where a Windows backslash is
+// an escape. With path.join, app.asar.unpacked had no ripgrep or git on Windows.
+const path = require('path').posix;
 
 const PACKAGER_MODULE = '@electron/packager';
 

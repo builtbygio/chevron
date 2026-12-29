@@ -154,7 +154,9 @@ chevron_upgrade_nan_for_electron14() {
   local repo_root="${1:-$(pwd)}"
   local nan_src nan_ver
   nan_src="$(_chevron_ensure_nan_cache)"
-  nan_ver="$(node -p "require('$nan_src/package.json').version")"
+  # Pass paths as arguments: Git Bash converts those for Windows Node, but not
+  # paths written inside the script text.
+  nan_ver="$(node -p "require(process.argv[1]).version" "$nan_src/package.json")"
   local upgraded=0
   local nan_dir ver needs_upgrade
 
@@ -163,7 +165,7 @@ chevron_upgrade_nan_for_electron14() {
     [ -d "$nan_dir" ] || continue
     ver=""
     if [ -f "$nan_dir/package.json" ]; then
-      ver="$(node -p "try{require('$nan_dir/package.json').version}catch(e){''}" 2>/dev/null || true)"
+      ver="$(node -p "try{require(process.argv[1]).version}catch(e){''}" "$nan_dir/package.json" 2>/dev/null || true)"
     fi
     needs_upgrade=0
     if [ -z "$ver" ]; then

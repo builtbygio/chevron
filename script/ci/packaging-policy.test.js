@@ -129,13 +129,15 @@ describe('packaging policy (Stream D)', () => {
     const globs = asarUnpackGlobs();
     const joined = asarUnpackExpression();
     assert.ok(globs.includes('*.node'));
-    assert.ok(joined.includes(path.join('@vscode', 'ripgrep')));
+    // Forward slashes on every platform: in a glob, a backslash is an escape.
+    assert.ok(!joined.includes('\\'), 'no Windows separators in glob patterns');
+    assert.ok(joined.includes('@vscode/ripgrep'));
     assert.ok(
-      globs.some(g => g.includes(path.join('@vscode', 'ripgrep-*'))),
+      globs.some(g => g.includes('@vscode/ripgrep-*')),
       'asar unpack covers 1.18 platform package bins'
     );
     assert.ok(joined.includes('dugite'));
-    assert.ok(joined.includes(`${path.join('github', 'lib')}`));
+    assert.ok(joined.includes('github/lib'));
     assert.ok(joined.includes('workers'));
     const impl = fs.readFileSync(
       path.join(ROOT, 'script', 'lib', 'package-application.js'),

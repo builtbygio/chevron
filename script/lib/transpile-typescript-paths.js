@@ -13,6 +13,10 @@ const path = require('path');
 
 const CONFIG = require('../config');
 
+// path.join patterns have backslashes on Windows, and glob 9+ reads those as
+// escapes and matches nothing unless told otherwise.
+const GLOB_FILES = { nodir: true, windowsPathsNoEscape: true };
+
 module.exports = function() {
   console.log(
     `Transpiling TypeScript paths in ${CONFIG.intermediateAppPath}`
@@ -25,14 +29,16 @@ module.exports = function() {
 function getPathsToTranspile() {
   let paths = [];
   paths = paths.concat(
-    glob.sync(path.join(CONFIG.intermediateAppPath, 'src', '**', '*.ts'), {
-      nodir: true
-    })
+    glob.sync(
+      path.join(CONFIG.intermediateAppPath, 'src', '**', '*.ts'),
+      GLOB_FILES
+    )
   );
   paths = paths.concat(
-    glob.sync(path.join(CONFIG.intermediateAppPath, 'src', '**', '*.tsx'), {
-      nodir: true
-    })
+    glob.sync(
+      path.join(CONFIG.intermediateAppPath, 'src', '**', '*.tsx'),
+      GLOB_FILES
+    )
   );
   for (let packageName of Object.keys(CONFIG.appMetadata.packageDependencies)) {
     const packageRoot = path.join(
@@ -46,7 +52,7 @@ function getPathsToTranspile() {
           path.join(packageRoot, 'spec', '**', '*.ts'),
           path.join(packageRoot, 'node_modules', '**', '*.ts')
         ],
-        nodir: true
+        ...GLOB_FILES
       })
     );
     paths = paths.concat(
@@ -55,7 +61,7 @@ function getPathsToTranspile() {
           path.join(packageRoot, 'spec', '**', '*.tsx'),
           path.join(packageRoot, 'node_modules', '**', '*.tsx')
         ],
-        nodir: true
+        ...GLOB_FILES
       })
     );
   }
