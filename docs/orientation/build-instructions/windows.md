@@ -63,6 +63,10 @@ After a successful Windows build under `out/`:
 
 The NSIS installer (`--create-windows-installer`) is optional, and CI does not build it.
 
+### Commands
+
+The app folder has a `bin` folder with `chevron` and `cpm`, for Command Prompt, PowerShell and Git Bash. The installer adds it to PATH and the uninstaller removes it (`resources/win/installer.nsh`, `resources/win/path.ps1`). With the zip, add it to PATH yourself.
+
 ### Run unpacked
 
 ```bat

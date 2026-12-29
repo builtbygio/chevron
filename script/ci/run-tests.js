@@ -106,6 +106,7 @@ const GROUPS = {
     'update-metadata',
     'signing-env',
     'electron-builder-config',
+    'windows-path',
     'autocomplete-follows-active-editor',
     'find-packaged-app',
     'ensure-ripgrep',
@@ -210,7 +211,8 @@ const GROUPS = {
     'unload-handshake',
     'custom-element-upgrade',
     'lsp-hover-markdown',
-    'lsp-trust-prompt'
+    'lsp-trust-prompt',
+    'windows-commands'
   ]
 };
 

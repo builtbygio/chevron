@@ -17,6 +17,7 @@ const {
   getHostArch
 } = require('./packaging-policy');
 const { writeUpdateConfig, githubRepoFromUrl } = require('./update-config-file');
+const writeWindowsCommands = require('./write-windows-commands');
 const { retargetCopiedSymlinks } = require('./retarget-copied-symlinks');
 const HOST_ARCH = getHostArch();
 
@@ -217,6 +218,7 @@ function copyNonASARResources(packagedAppPath, bundledResourcesPath) {
       'atom.js',
       'cpm.cmd',
       'cpm.sh',
+      'path.ps1',
       'file.ico',
       'folder.ico'
     ].forEach(file => {
@@ -228,6 +230,7 @@ function copyNonASARResources(packagedAppPath, bundledResourcesPath) {
 
     // Customize atom.cmd for the channel-specific atom.exe name (e.g. atom-beta.exe)
     generateAtomCmdForChannel(bundledResourcesPath);
+    writeWindowsCommands(packagedAppPath, CONFIG.executableName);
   }
 
   console.log(`Writing LICENSE.md to ${bundledResourcesPath}`);

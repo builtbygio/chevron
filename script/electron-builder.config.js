@@ -69,6 +69,8 @@ module.exports = {
     installerIcon: path.join(iconDir, 'chevron.ico'),
     uninstallerIcon: path.join(iconDir, 'chevron.ico'),
     uninstallDisplayName: CONFIG.appName,
-    differentialPackage: true
+    differentialPackage: true,
+    // Puts the chevron and cpm commands on PATH.
+    include: path.join('resources', 'win', 'installer.nsh')
   }
 };

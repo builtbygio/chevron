@@ -59,6 +59,12 @@ describe('electron-builder config', () => {
     assert.equal(config.linux.artifactName, 'chevron-${version}-x64.AppImage');
   });
 
+  it('puts the commands on PATH, and takes them off again', () => {
+    const nsh = fs.readFileSync(path.join(ROOT, config.nsis.include), 'utf8');
+    assert.match(nsh, /!macro customInstall\s+!insertmacro chevronPath add/);
+    assert.match(nsh, /!macro customUnInstall\s+!insertmacro chevronPath remove/);
+  });
+
   it('uses icons that exist', () => {
     for (const icon of [
       config.win.icon,
