@@ -37,7 +37,7 @@ Install Python once: `brew install python@3.12 && python3.12 -m pip install setu
 
 ### CI
 
-GitHub Actions (`.github/workflows/ci.yml`): Node 24, Python 3.12, Linux x64 bootstrap + build + smoke. Docs-only PRs skip the Linux build.
+GitHub Actions (`.github/workflows/ci.yml`): Node 24, Python 3.12, Linux x64 and Windows x64 bootstrap + build + smoke. Docs-only PRs skip both builds.
 
 ### Overrides
 
@@ -45,7 +45,7 @@ GitHub Actions (`.github/workflows/ci.yml`): Node 24, Python 3.12, Linux x64 boo
 |-----|--------|
 | `CHEVRON_FORCE_NATIVE_REBUILD=1` | Always rebuild natives |
 | `CHEVRON_ALLOW_NATIVE_REBUILD_FAILURES=1` | Soft-fail critical natives (local debug only) |
-| `CHEVRON_FORCE_MKSNAPSHOT=1` | Retry a custom startup snapshot. Linux and macOS skip one by default ([packaging.md](./packaging.md)) |
+| `CHEVRON_FORCE_MKSNAPSHOT=1` | Retry a custom startup snapshot. Every platform skips one by default ([packaging.md](./packaging.md)) |
 
 ---
 

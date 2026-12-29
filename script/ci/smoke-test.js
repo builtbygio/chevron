@@ -2093,6 +2093,11 @@ async function main() {
     console.log('smoke-test: linux flags', linuxFlags.join(' '));
     launchArgs.push(...linuxFlags);
   }
+  if (process.platform === 'win32') {
+    // Chromium stops painting and slows timers in a window that other windows
+    // cover, and probes that wait for a repaint then fail at random.
+    launchArgs.push('--disable-features=CalculateNativeWinOcclusion');
+  }
   launchArgs.push(
     projectDir,
     probes.txt,
@@ -3036,11 +3041,13 @@ async function main() {
       process.exit(0);
     }
 
-    // Linux Xvfb / Windows CI: CDP isolated-world eval can flake even when the
-    // app boots. Accept package-boot smoke when packages activate, or when the
-    // window title shows our probe files opened (app is clearly running).
-    if (process.platform === 'linux' || process.platform === 'win32') {
-      const bootLabel = process.platform === 'win32' ? 'windows-boot' : 'linux-boot';
+    // Linux Xvfb: CDP isolated-world eval can flake even when the app boots.
+    // Accept package-boot smoke when packages activate, or when the window
+    // title shows our probe files opened (app is clearly running). Not on
+    // Windows: there an unfinished probe is a timeout, below, because this
+    // path skips every editor check and still reports a pass.
+    if (process.platform === 'linux') {
+      const bootLabel = 'linux-boot';
       if (
         bestBoot &&
         bestBoot.packagesActive >= MIN_ACTIVE_PACKAGES
