@@ -1,15 +1,15 @@
 # V8 startup snapshot — investigation and recovery plan
 
-**Status:** Shipping policy is in `script/lib/packaging-policy.js`. Linux uses Electron's stock snapshots (`linux-spell-check-flake`). macOS uses stock (`darwin-boot-crash`). Windows still generates a custom snapshot. `CHEVRON_FORCE_MKSNAPSHOT=1` retries a skip. The investigation below is the 2026-08 record (#121), not the shipping policy.
+**Status:** Shipping policy is in `script/lib/packaging-policy.js`. Linux uses Electron's stock snapshots (`linux-spell-check-flake`). macOS uses stock (`darwin-boot-crash`). Windows uses stock (`win32-electron-link-syntax`). `CHEVRON_FORCE_MKSNAPSHOT=1` retries a skip. The investigation below is the 2026-08 record (#121), not the shipping policy.
 **Date:** 2026-08-07 (measured 2026-08-08 / 2026-08-13 / 2026-08-16)
-**Subject:** `script/lib/generate-startup-snapshot.js` — custom snapshot off by default on Linux and macOS; Windows still generates one. `ChevronEnvironment` is constructed at runtime.
+**Subject:** `script/lib/generate-startup-snapshot.js` — custom snapshot off by default on every platform. `ChevronEnvironment` is constructed at runtime.
 **Related:** [cpm-design.md](./cpm-design.md), [lsp-design.md](./lsp-design.md)
 
 ---
 
 ## 1. Purpose
 
-The paragraphs below are the 2026-08 investigation. Shipping policy is the status line at the top: Linux and macOS use stock snapshots; Windows still generates one.
+The paragraphs below are the 2026-08 investigation. Shipping policy is the status line at the top: every platform uses stock snapshots.
 
 Chevron's tagline says **Fast**. In August 2026 a custom V8 startup snapshot was restored
 on Linux/Windows (#121): modules evaluate at snapshot time; the environment

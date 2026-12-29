@@ -66,6 +66,12 @@ function shouldSkipCustomSnapshot(electronVersion, opts = {}) {
   if (platform === 'linux') {
     return { skip: true, reason: 'linux-spell-check-flake' };
   }
+  // electron-link 0.6 parses with an acorn that rejects newer class syntax in
+  // the app, so the generator throws and the build fails after packaging.
+  // CHEVRON_FORCE_MKSNAPSHOT=1 still retries.
+  if (platform === 'win32') {
+    return { skip: true, reason: 'win32-electron-link-syntax' };
+  }
   return { skip: false, reason: 'generate' };
 }
 
@@ -78,6 +84,9 @@ function stockSnapshotNote(electronVersion, reason) {
     'linux-spell-check-flake':
       'Gated on linux: spell-check fails to activate in about half of smoke ' +
       'runs with a snapshot baked. CHEVRON_FORCE_MKSNAPSHOT=1 retries.',
+    'win32-electron-link-syntax':
+      'Gated on win32: electron-link cannot parse newer class syntax in the ' +
+      'app. CHEVRON_FORCE_MKSNAPSHOT=1 retries.',
     'host-unsupported': 'electron-mksnapshot does not run on this host.'
   }[reason];
   return (
