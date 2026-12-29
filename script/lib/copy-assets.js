@@ -19,9 +19,12 @@ module.exports = function() {
     path.join(CONFIG.repositoryRootPath, 'src'),
     path.join(CONFIG.repositoryRootPath, 'vendor')
   ];
+  // windowsPathsNoEscape: path.join patterns have backslashes on Windows, and
+  // glob 9+ reads those as escapes and matches nothing.
   srcPaths = srcPaths.concat(
     glob.sync(path.join(CONFIG.repositoryRootPath, 'spec', '*.*'), {
-      ignore: path.join('**', '*-spec.*')
+      ignore: path.join('**', '*-spec.*'),
+      windowsPathsNoEscape: true
     })
   );
   for (let srcPath of srcPaths) {
@@ -57,7 +60,9 @@ module.exports = function() {
     // node_modules/.bin stubs are often dangling; skip them.
     copyModuleTree(modulePath, destPath);
   };
-  glob.sync(path.join(nodeModulesPath, '*')).forEach(entryPath => {
+  glob.sync(path.join(nodeModulesPath, '*'), {
+    windowsPathsNoEscape: true
+  }).forEach(entryPath => {
     const destName = path.basename(entryPath);
     let stat;
     try {

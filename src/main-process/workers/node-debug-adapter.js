@@ -50,6 +50,19 @@ function escapeRegExp(value) {
   return String(value).replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 }
 
+// Node does not write a file URL one way: the inspector reports a CommonJS
+// script with `~`, `[` and `]` as they are, and pathToFileURL encodes them. So
+// accept either form of an encoded ASCII character. Not %25: a folder really
+// named `%7E` must not match one named `~`.
+function scriptUrlPattern(file) {
+  const url = escapeRegExp(pathToFileURL(file).href);
+  const either = url.replace(
+    /%(?!25)[2-7][0-9A-F]/g,
+    code => `(?:${code}|${escapeRegExp(decodeURIComponent(code))})`
+  );
+  return `^${either}$`;
+}
+
 function resetPause() {
   callFrames = [];
   varRefs = new Map();
@@ -192,11 +205,10 @@ async function replaceBreakpoints(file, lines) {
   }
   const ids = [];
   const verified = [];
-  const url = pathToFileURL(file).href;
   for (const line of lines) {
     try {
       const result = await cdp.send('Debugger.setBreakpointByUrl', {
-        urlRegex: '^' + escapeRegExp(url) + '$',
+        urlRegex: scriptUrlPattern(file),
         lineNumber: line - 1,
         columnNumber: 0
       });
@@ -380,4 +392,4 @@ function start() {
 
 if (require.main === module) start();
 
-module.exports = { start, escapeRegExp };
+module.exports = { start, escapeRegExp, scriptUrlPattern };

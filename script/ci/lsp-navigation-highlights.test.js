@@ -19,6 +19,7 @@ const { describe, it, before, after, mock } = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const Module = require('module');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -39,6 +40,9 @@ const {
   normalizeDocumentHighlights,
   documentHighlightsFor
 } = require(path.join(ROOT, 'src', 'lsp', 'providers', 'document-highlights.ts'));
+
+// A Windows file URL needs a drive letter, so resolve before converting.
+const uriOf = file => pathToFileURL(path.resolve(file)).href;
 
 function clientWith(answer, { encoding = 'utf-16' } = {}) {
   const requests = [];
@@ -70,7 +74,7 @@ describe('navigation provider', () => {
       const client = clientWith({
         result: [
           {
-            targetUri: 'file:///tmp/project/impl.ts',
+            targetUri: uriOf('/tmp/project/impl.ts'),
             targetRange: { start: { line: 9, character: 0 }, end: { line: 20, character: 1 } },
             targetSelectionRange: { start: { line: 10, character: 2 }, end: { line: 10, character: 8 } }
           }
@@ -82,11 +86,11 @@ describe('navigation provider', () => {
 
       assert.strictEqual(client.requests[0].method, method);
       assert.deepStrictEqual(client.requests[0].params, {
-        textDocument: { uri: 'file:///tmp/project/a.ts' },
+        textDocument: { uri: uriOf('/tmp/project/a.ts') },
         position: { line: 0, character: 2 }
       });
       assert.strictEqual(locations.length, 1);
-      assert.strictEqual(locations[0].path, '/tmp/project/impl.ts');
+      assert.strictEqual(locations[0].path, path.resolve('/tmp/project/impl.ts'));
       assert.deepStrictEqual(locations[0].range.start, { row: 10, column: 2 });
     });
   }
@@ -207,7 +211,7 @@ describe('the navigation commands, in the real client', () => {
     invoke: async channel => {
       if (channel === 'lsp:is-trusted') return true;
       if (channel === 'lsp:request') {
-        return { result: { uri: 'file:///tmp/impl.navtest', range: { start: { line: 3, character: 1 }, end: { line: 3, character: 4 } } } };
+        return { result: { uri: uriOf('/tmp/impl.navtest'), range: { start: { line: 3, character: 1 }, end: { line: 3, character: 4 } } } };
       }
       return null;
     },
@@ -293,7 +297,7 @@ describe('the navigation commands, in the real client', () => {
     const opened = new Promise(resolve => lsp.onDidRequestImplementation(resolve));
     await registered.find(r => !r.disposed).callback();
     const { locations } = await opened;
-    assert.strictEqual(locations[0].path, '/tmp/impl.navtest');
+    assert.strictEqual(locations[0].path, path.resolve('/tmp/impl.navtest'));
     assert.deepStrictEqual(locations[0].range.start, { row: 3, column: 1 });
   });
 

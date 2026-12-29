@@ -14,7 +14,7 @@
 
 ## Overview
 
-Chevron is a hackable Electron 45 editor with `contextIsolation`, cpm instead of Node-12 apm, official tree-sitter 0.25, a utilityProcess LSP host, and an owned package catalog on npmjs. `season` and `Task` are gone. User config is JSON. TextMate, first-mate, and oniguruma are gone. The github package is `@builtbygio/github` 0.37.13 (React 19.3.1). Linux and macOS ship stock V8 snapshots; Windows still generates one. Jasmine-in-Electron remains a nightly harness.
+Chevron is a hackable Electron 45 editor with `contextIsolation`, cpm instead of Node-12 apm, official tree-sitter 0.25, a utilityProcess LSP host, and an owned package catalog on npmjs. `season` and `Task` are gone. User config is JSON. TextMate, first-mate, and oniguruma are gone. The github package is `@builtbygio/github` 0.37.13 (React 19.3.1). Every platform ships stock V8 snapshots. Jasmine-in-Electron remains a nightly harness.
 
 This plan was written on 2026-08-15 against product 1.1.0 and Electron 43.8.6. Version pins, file paths, and leftover rows after this overview are that audit. Where they disagree with the running app, `package.json` `electronVersion` and [atom-architecture.md](./atom-architecture.md) win.
 
@@ -45,7 +45,7 @@ The 2025–2026 work already purged the worst Atom-era *runtime* debts. Treat th
 | First-party Coffee/CSON **gone from the monorepo tree** | `find` over `src/`, in-repo `packages/`, `keymaps/`, `menus/` (excluding `node_modules`) is empty. **Owned git pins still ship ~70 `.cson` files** (mostly `language-*` grammars/settings/snippets) — see Pillar 3 |
 | Runtime Coffee/Babel compilers **gone** | stubs deleted (PR 11); TypeScript + CSON remain |
 | LSP phases 0–5 shipped (utilityProcess host + workspace trust) | `docs/reference/lsp-design.md`; `src/lsp/`; `src/main-process/workers/lsp-host.js` |
-| Linux and macOS ship stock V8 snapshots; Windows still generates one | `script/lib/packaging-policy.js` `linux-spell-check-flake`, `darwin-boot-crash` |
+| Every platform ships stock V8 snapshots | `script/lib/packaging-policy.js` `linux-spell-check-flake`, `darwin-boot-crash`, `win32-electron-link-syntax` |
 | 0 `atom/*` app git pins | #79; `docs/reference/package-ownership-inventory.md` |
 
 [atom-architecture.md](./atom-architecture.md) is the current-state sketch (Electron 45.2.2, `ChevronEnvironment`, JSON config, tree-sitter only). This document is the architecture target. It does not override the running version.

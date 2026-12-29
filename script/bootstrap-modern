@@ -162,7 +162,8 @@ rebuild_package_modern() {
   arch="$(node -p "process.arch")"
   if [ "${OS:-}" = "Windows_NT" ] || [[ "$(uname -s 2>/dev/null)" == MINGW* ]] || [[ "$(uname -s 2>/dev/null)" == MSYS* ]]; then
     for attempt in 1 2 3; do
-      if (cd "$pkg" && npx --yes node-gyp@11 rebuild \
+      # node-gyp 11 cannot find Visual Studio 2026; script/ pins one that can.
+      if (cd "$pkg" && "$MODERN_GYP" rebuild \
         --target="$ELECTRON_VERSION" \
         --dist-url="$ATOM_ELECTRON_URL" \
         --runtime=electron \

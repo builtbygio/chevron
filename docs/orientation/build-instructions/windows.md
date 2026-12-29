@@ -1,6 +1,6 @@
 # Building and installing Chevron on Windows
 
-**Status:** Local builds. CI is Linux x64 only.  
+**Status:** Built and tested in CI on x64. Releases are Linux x64 only.  
 **Host toolchain:** Node **24** + **pnpm 11** + Python **3.12** (+ `setuptools`) via `script/bootstrap-modern`  
 **Runtime:** Electron 45.2.2  
 **Shell:** Git Bash (or WSL for the bash scripts; CI uses Git Bash)
@@ -15,7 +15,7 @@
 | **Node 24** | Host toolchain. cpm runs on the product Electron, not a bundled Node 12 |
 | **pnpm 11** | App deps via `corepack enable` (`packageManager` is `pnpm@11.22.0`) |
 | **Python 3.12** | + `pip install setuptools` (distutils for node-gyp) |
-| **Visual Studio 2022** | “Desktop development with C++” / Build Tools (node-gyp natives) |
+| **Visual Studio 2022 or 2026** | “Desktop development with C++” / Build Tools (node-gyp natives), plus the **Spectre-mitigated libs** component for the same toolset (node-pty) |
 
 Optional: `nvm-windows` or fnm for Node 24.
 
@@ -61,7 +61,7 @@ After a successful Windows build under `out/`:
 | `Chevron/` or `Chevron x64/` | Unpacked Electron app (`chevron.exe`) |
 | `chevron-x64-windows.zip` | Compressed app directory (`--compress-artifacts`) |
 
-Squirrel installer (`--create-windows-installer`) is optional and not required for CI smoke.
+The NSIS installer (`--create-windows-installer`) is optional, and CI does not build it.
 
 ### Run unpacked
 
@@ -75,7 +75,7 @@ out\Chevron x64\chevron.exe
 
 ## CI
 
-GitHub Actions no longer runs Windows jobs. Releases are Linux x64 only. Local builds on Windows still work with the steps above.
+`build-and-smoke-windows` in `.github/workflows/ci.yml` runs on `windows-2025` (Visual Studio 2026): bootstrap, build, the `script/ci` tests, the smoke test and Playwright. The weekly no-cache build covers Windows too. Nothing is published from these jobs; releases are Linux x64 only.
 
 ---
 
@@ -94,14 +94,14 @@ GitHub Actions no longer runs Windows jobs. Releases are Linux x64 only. Local b
 ```bash
 ./script/with-modern-env ./script/build --no-bootstrap \
   --compress-artifacts \
-  --create-windows-installer   # optional Squirrel .exe / nupkg
+  --create-windows-installer   # optional NSIS setup .exe
 ```
 
 | Flag | Output |
 |------|--------|
 | (default) | Unpacked app under `out/Chevron*` |
 | `--compress-artifacts` | `.zip` in `out/` |
-| `--create-windows-installer` | Squirrel installer (needs packaging deps) |
+| `--create-windows-installer` | NSIS installer, `latest.yml` and blockmap ([auto-update.md](../../reference/auto-update.md)) |
 
 ---
 
@@ -111,11 +111,11 @@ GitHub Actions no longer runs Windows jobs. Releases are Linux x64 only. Local b
 |---------|------------|
 | `invalid mode: 'rU'` | Use `bootstrap-modern`, not stock bootstrap |
 | `spawnSync npm.cmd EINVAL` | Use current tree (npm/apm spawns use `shell:true` on Windows) |
-| `MSBuild` / `node-gyp` failures | Install VS 2022 C++ workload; set `npm_config_msvs_version=2022` |
+| `MSBuild` / `node-gyp` failures | Install the VS 2022 or 2026 C++ workload, with the Spectre-mitigated libs |
 | Python not found in bash | `actions/setup-python` or add Python to PATH; `export CHEVRON_PYTHON=/c/Python312/python.exe` |
 | Smoke cannot find `.exe` | Ensure build finished; look under `out/Chevron*` for `chevron.exe` |
 | Native `MODULE_VERSION` mismatch | Re-run `bootstrap-modern` so natives rebuild for the product Electron |
 
 ---
 
-*Local Windows builds are x64. GitHub Actions does not run them.*
+*Windows builds are x64.*

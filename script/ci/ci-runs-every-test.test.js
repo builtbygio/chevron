@@ -3,10 +3,10 @@
 /**
  * Every test file under script/ci is actually run by CI.
  *
- * The workflow names each test file on its own `node --test` line rather than
- * globbing, which is deliberate -- some suites need a real node_modules, and
- * one needs the packaged app, so they run in different jobs at different
- * points. The cost is that adding a test file does not add it to CI, and
+ * run-tests.js names each test file in a group rather than globbing, and the
+ * workflow runs the groups. That is deliberate -- some suites need a real
+ * node_modules, and some need the packaged app, so they run in different jobs
+ * at different points. The cost is that adding a test file does not add it to CI, and
  * nothing says so: the suite passes locally, the PR goes green, and the
  * invariant it guards is unenforced.
  *
@@ -26,15 +26,29 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WORKFLOW = path.join(ROOT, '.github', 'workflows', 'ci.yml');
+const WORKFLOW = fs
+  .readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8')
+  .replace(/\r\n/g, '\n');
+const { GROUPS } = require('./run-tests');
+
+// The run-tests.js groups that one job in ci.yml runs.
+function groupsRunBy(job) {
+  const start = WORKFLOW.indexOf(`\n  ${job}:\n`);
+  assert.ok(start >= 0, `ci.yml has no ${job} job`);
+  const rest = WORKFLOW.slice(start + 1);
+  const next = rest.slice(1).search(/\n  [a-z][a-z-]*:\n/);
+  const body = next < 0 ? rest : rest.slice(0, next + 1);
+  return [...body.matchAll(/run-tests\.js((?: +[a-z]+)+)/g)].flatMap(m =>
+    m[1].trim().split(/ +/)
+  );
+}
 
 describe('CI runs every test file', () => {
-  it('names each script/ci/*.test.js somewhere in the workflow', () => {
-    const workflow = fs.readFileSync(WORKFLOW, 'utf8');
+  it('names each script/ci/*.test.js in a run-tests.js group', () => {
     const referenced = new Set(
-      [...workflow.matchAll(/script\/ci\/([A-Za-z0-9._-]+\.test\.js)/g)].map(
-        m => m[1]
-      )
+      Object.values(GROUPS)
+        .flat()
+        .map(name => `${name}.test.js`)
     );
     const onDisk = fs
       .readdirSync(__dirname)
@@ -50,22 +64,27 @@ describe('CI runs every test file', () => {
     );
   });
 
+  it('runs every group on Linux and on Windows', () => {
+    const all = Object.keys(GROUPS).sort();
+    const linux = [
+      ...groupsRunBy('unit-and-cpm'),
+      ...groupsRunBy('build-and-smoke-linux')
+    ];
+    assert.deepEqual(linux.sort(), all);
+    assert.deepEqual(groupsRunBy('build-and-smoke-windows').sort(), all);
+  });
+
   it('does not name a test file that no longer exists', () => {
-    const workflow = fs.readFileSync(WORKFLOW, 'utf8');
-    const referenced = [
-      ...new Set(
-        [...workflow.matchAll(/script\/ci\/([A-Za-z0-9._-]+\.test\.js)/g)].map(
-          m => m[1]
-        )
-      )
-    ].sort();
+    const referenced = [...new Set(Object.values(GROUPS).flat())]
+      .map(name => `${name}.test.js`)
+      .sort();
     const missing = referenced.filter(
       name => !fs.existsSync(path.join(__dirname, name))
     );
     assert.deepEqual(
       missing,
       [],
-      'the workflow runs these and they are gone; the job fails on a ' +
+      'run-tests.js lists these and they are gone; the job fails on a ' +
         'missing file rather than on anything real:\n  ' + missing.join('\n  ')
     );
   });

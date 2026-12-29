@@ -20,15 +20,10 @@ const { shouldExcludeModule } = require('../lib/snapshot-exclude');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 describe('packaging policy (Stream D)', () => {
-  it('attempts custom snapshot on Electron 43+ unless skipped or host-unsupported', () => {
+  it('ships the stock snapshot on every platform unless forced', () => {
     assert.strictEqual(STOCK_SNAPSHOT_MIN_ELECTRON_MAJOR, 43);
-    // Pin the platform: the bare call falls back to process.platform, and
-    // linux/darwin are both gated, so an unpinned assertion would pass or fail
-    // depending on which runner executed it.
-    const generate = shouldSkipCustomSnapshot('43.1.0', { platform: 'win32' });
-    assert.strictEqual(generate.skip, false);
-    assert.strictEqual(generate.reason, 'generate');
-
+    // Pin the platform: the bare call falls back to process.platform, so an
+    // unpinned assertion would depend on which runner executed it.
     const forced = shouldSkipCustomSnapshot('43.1.0', {
       platform: 'win32',
       force: true
@@ -48,9 +43,6 @@ describe('packaging policy (Stream D)', () => {
       force: true
     });
     assert.strictEqual(forceWins.skip, false);
-
-    const old = shouldSkipCustomSnapshot('28.3.0', { platform: 'win32' });
-    assert.strictEqual(old.skip, false);
 
     const host = shouldSkipCustomSnapshot('28.3.0', { hostCanRun: false });
     assert.strictEqual(host.skip, true);
@@ -76,9 +68,14 @@ describe('packaging policy (Stream D)', () => {
     });
     assert.strictEqual(linuxForced.skip, false);
 
+    // win32 is gated on electron-link failing to parse the app.
     const win32 = shouldSkipCustomSnapshot('43.1.0', { platform: 'win32' });
-    assert.strictEqual(win32.skip, false);
-    assert.strictEqual(win32.reason, 'generate');
+    assert.strictEqual(win32.skip, true);
+    assert.strictEqual(win32.reason, 'win32-electron-link-syntax');
+    assert.match(
+      stockSnapshotNote('43.1.0', win32.reason),
+      /Gated on win32.*CHEVRON_FORCE_MKSNAPSHOT/
+    );
   });
 
   it('note mentions CHEVRON_SKIP_MKSNAPSHOT', () => {
@@ -129,13 +126,15 @@ describe('packaging policy (Stream D)', () => {
     const globs = asarUnpackGlobs();
     const joined = asarUnpackExpression();
     assert.ok(globs.includes('*.node'));
-    assert.ok(joined.includes(path.join('@vscode', 'ripgrep')));
+    // Forward slashes on every platform: in a glob, a backslash is an escape.
+    assert.ok(!joined.includes('\\'), 'no Windows separators in glob patterns');
+    assert.ok(joined.includes('@vscode/ripgrep'));
     assert.ok(
-      globs.some(g => g.includes(path.join('@vscode', 'ripgrep-*'))),
+      globs.some(g => g.includes('@vscode/ripgrep-*')),
       'asar unpack covers 1.18 platform package bins'
     );
     assert.ok(joined.includes('dugite'));
-    assert.ok(joined.includes(`${path.join('github', 'lib')}`));
+    assert.ok(joined.includes('github/lib'));
     assert.ok(joined.includes('workers'));
     const impl = fs.readFileSync(
       path.join(ROOT, 'script', 'lib', 'package-application.js'),

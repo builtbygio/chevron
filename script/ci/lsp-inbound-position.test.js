@@ -12,6 +12,7 @@
 const { test, describe, it } = require('node:test');
 const assert = require('assert');
 const path = require('path');
+const { pathToFileURL } = require('url');
 
 const {
   normalizeDefinitionResult,
@@ -25,8 +26,8 @@ const { createSyncConverter } = require('../../src/lsp/inbound-position');
 // "héllo wörld" — 11 UTF-16 code units, 13 UTF-8 bytes.
 // Byte offset 13 == UTF-16 column 11 (each of é and ö is 2 bytes).
 const LINE = 'héllo wörld';
-const FILE = path.join('/tmp', 'chevron-utf8-fixture.txt');
-const URI = `file://${FILE}`;
+const FILE = path.resolve('/tmp', 'chevron-utf8-fixture.txt');
+const URI = pathToFileURL(FILE).href;
 
 /** Stand in for an open editor so the sync converter finds line text. */
 function withFakeWorkspace(lineText, fn) {

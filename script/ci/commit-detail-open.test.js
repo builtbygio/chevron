@@ -124,23 +124,24 @@ describe('commit detail open', () => {
 
   it('uses a resident repository when the exact workdir key is absent', () => {
     const real = { isPresent: () => true, name: 'real' };
+    const workdir = path.normalize('/repo/chevron');
     const item = new CommitDetailItem({
       workdirContextPool: {
         getContext() {
           return { getRepository: () => ({ isPresent: () => false, name: 'absent' }) };
         },
         withResidentContexts(callback) {
-          callback('/repo/chevron', {
+          callback(workdir, {
             getRepository: () => real,
-            getWorkingDirectory: () => '/repo/chevron'
+            getWorkingDirectory: () => workdir
           });
         }
       },
-      workingDirectory: '/repo/chevron',
+      workingDirectory: workdir,
       sha: SHA
     });
 
-    assert.equal(item.repositoryFor('/repo/chevron/packages/github'), real);
+    assert.equal(item.repositoryFor(path.join(workdir, 'packages', 'github')), real);
     assert.equal(item.repositoryFor('/somewhere/else').name, 'absent');
   });
 

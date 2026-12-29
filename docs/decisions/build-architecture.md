@@ -142,9 +142,9 @@ of what the app requires, and it fails in both directions.
 
 **The snapshot is not a free deletion.** It is currently gated off on every platform
 (`shouldSkipCustomSnapshot`): darwin for a boot crash, arm64 because `mksnapshot` is x64-only,
-linux for an unexplained spell-check activation flake. Only win32 generates one, and only when
-forced. Before removing the chain in step 3, measure a bundled boot against a *forced,
-working* snapshot — `CHEVRON_FORCE_MKSNAPSHOT=1`.
+linux for an unexplained spell-check activation flake, win32 because `electron-link` cannot parse
+the app. One is generated only when forced. Before removing the chain in step 3, measure a bundled
+boot against a *forced, working* snapshot — `CHEVRON_FORCE_MKSNAPSHOT=1`.
 
 **The spec harness reads source.** Jasmine loads packages from their directories. Bundled
 packages need either a dev mode that skips bundling or a harness that loads artifacts. Cheap

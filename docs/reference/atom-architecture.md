@@ -104,7 +104,7 @@ See [security-phase-s-decision.md](../decisions/security-phase-s-decision.md).
 7. Optional: welcome tabs, project paths from CLI, restore state
 ```
 
-Linux and macOS ship Electron’s stock V8 snapshots. Linux skips a custom one because spell-check fails in about half of smoke runs; macOS skips because a valid pair still leaves the renderer empty. Windows still attempts one. `CHEVRON_FORCE_MKSNAPSHOT=1` retries a skip. Construction of `ChevronEnvironment` is always runtime. See [packaging.md](./packaging.md).
+Every platform ships Electron’s stock V8 snapshots. Linux skips a custom one because spell-check fails in about half of smoke runs; macOS skips because a valid pair still leaves the renderer empty. Windows skips because `electron-link` cannot parse newer class syntax in the app. `CHEVRON_FORCE_MKSNAPSHOT=1` retries a skip. Construction of `ChevronEnvironment` is always runtime. See [packaging.md](./packaging.md).
 
 ---
 
@@ -200,7 +200,7 @@ See [remote-ipc-inventory.md](./remote-ipc-inventory.md), [security-threat-model
 | **App runtime** | Electron **45.2.2** (in-process Node 24) |
 | **Package** | `script/build` → `out/Chevron.app` / `Chevron-linux-<arch>/chevron` / `chevron.exe` + `app.asar` |
 | **Natives** | Rebuilt for Electron ABI; unpacked from asar |
-| **Snapshot** | Stock on Linux and macOS; Windows still generates one |
+| **Snapshot** | Stock on every platform |
 
 ```bash
 nvm use

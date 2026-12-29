@@ -38,7 +38,7 @@ CI no longer runs macOS jobs. Releases are Linux x64 only. The merge command abo
 
 ## Startup snapshot
 
-Linux and macOS ship Electron's stock V8 snapshots. Linux skips a custom snapshot because spell-check fails to activate in about half of smoke runs (`linux-spell-check-flake`). macOS skips because a valid pair still leaves the renderer empty (`darwin-boot-crash`; frozen — do not staff constructor bisection). Windows still attempts one whenever the host can run `electron-mksnapshot`. `ChevronEnvironment` is constructed at runtime, not while the snapshot is generated. `electron-mksnapshot`'s stock `mksnapshot.js` serializes the stock isolate blob for the context generator — Chevron drives both tools from a temp copy that contains the custom `snapshot_blob.bin` (`script/lib/run-mksnapshot.js`).
+Every platform ships Electron's stock V8 snapshots. Linux skips a custom snapshot because spell-check fails to activate in about half of smoke runs (`linux-spell-check-flake`). macOS skips because a valid pair still leaves the renderer empty (`darwin-boot-crash`; frozen — do not staff constructor bisection). Windows skips because `electron-link` cannot parse newer class syntax in the app, which failed the build after packaging (`win32-electron-link-syntax`). `ChevronEnvironment` is constructed at runtime, not while the snapshot is generated. `electron-mksnapshot`'s stock `mksnapshot.js` serializes the stock isolate blob for the context generator — Chevron drives both tools from a temp copy that contains the custom `snapshot_blob.bin` (`script/lib/run-mksnapshot.js`).
 
 Skip a custom-snapshot attempt:
 

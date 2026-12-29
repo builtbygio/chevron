@@ -99,7 +99,8 @@ describe('host restarts crashing server once', () => {
 
   after(() => {
     if (host && !host.killed) host.kill();
-    fs.rmSync(tmp, { recursive: true, force: true });
+    // Windows refuses to delete a folder a killed child has not let go of yet.
+    fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   });
 
   it('emits server-restarting then server-initialized with restarted', async () => {

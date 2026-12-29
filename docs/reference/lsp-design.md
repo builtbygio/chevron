@@ -138,7 +138,7 @@ packages consume after host v2) — the Phase S pattern applied to a second work
 | Phase S: workers must be utilityProcess, `BrowserWindow` refused | LSP host follows `package-utility-worker.js` precedent exactly |
 | 16 tree-sitter grammars, TextMate grammars elsewhere | Language identity for `languageId` must map from Atom scope names, not file extension alone |
 | Electron 45.2.2 / Node 24 in-app | Modern `child_process`, `AbortSignal`, streams available in the host |
-| CI is Linux x64 only | Local Windows builds still need `.cmd` / `.exe` shims on PATH |
+| CI covers Linux x64 and Windows x64 | Windows still needs `.cmd` / `.exe` shims on PATH |
 | Closed owned catalog (#83) | Server registration/UI-replacement seams have **owned** consumers today; they are built for host v2, not for an open ecosystem now |
 | Owned language packages are `builtbygio/language-*` (#79) | Scope → `languageId` must not assume an `atom/*` pin |
 

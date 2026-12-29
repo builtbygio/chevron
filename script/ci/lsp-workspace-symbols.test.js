@@ -24,6 +24,7 @@ const { describe, it } = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const typescript = require(path.join(ROOT, 'src', 'typescript'));
@@ -56,8 +57,9 @@ const {
   servesWorkspaceSymbols
 } = loadTs(path.join(ROOT, 'src', 'lsp', 'providers', 'workspace-symbols.ts'));
 
-const ROOT_A = path.join(path.sep, 'repo', 'a');
-const URI_A = `file://${path.join(ROOT_A, 'lib', 'thing.ts')}`;
+// resolve, not join: a Windows file URL needs a drive letter.
+const ROOT_A = path.resolve(path.sep, 'repo', 'a');
+const URI_A = pathToFileURL(path.join(ROOT_A, 'lib', 'thing.ts')).href;
 
 function symbolInformation(name, overrides = {}) {
   return Object.assign(

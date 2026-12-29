@@ -4,11 +4,12 @@ CI for this monorepo is **GitHub Actions** (`.github/workflows/ci.yml`), not Azu
 
 | Check | What it does |
 |-------|----------------|
-| Detect docs-only changes | Skips the Linux build when only docs change |
+| Detect docs-only changes | Skips the platform builds when only docs change |
 | cpm + unit tests | cpm tests + `script/ci/*.test.js` (incl. bootstrap contract, LSP, pins) |
 | Linux x64 | bootstrap + build + AppImage + smoke |
+| Windows x64 | bootstrap + build + smoke |
 
-CI and GitHub Releases are **Linux x64 only** (no macOS or Windows jobs).
+Both platforms run the same test groups (`script/ci/run-tests.js`). GitHub Releases are **Linux x64 only**, and there is no macOS job.
 
 Badge (default branch):
 

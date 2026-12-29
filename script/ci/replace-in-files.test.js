@@ -7,7 +7,6 @@
 
 const { describe, it, before, afterEach } = require('node:test');
 const assert = require('assert');
-const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -88,15 +87,11 @@ describe('replaceInFile / replaceInFiles', () => {
   it('does not write when there are no matches', () => {
     const filePath = path.join(dir, 'none.txt');
     fs.writeFileSync(filePath, 'zzz');
-    const before = execFileSync('stat', ['-c', '%Y.%N', filePath], {
-      encoding: 'utf8'
-    });
+    // An old timestamp, so that any write shows up as a newer one.
+    fs.utimesSync(filePath, 1, 1);
     const result = replaceInFile(filePath, /aaa/g, 'bbb');
     assert.strictEqual(result.replacements, 0);
     assert.strictEqual(fs.readFileSync(filePath, 'utf8'), 'zzz');
-    assert.strictEqual(
-      execFileSync('stat', ['-c', '%Y.%N', filePath], { encoding: 'utf8' }),
-      before
-    );
+    assert.strictEqual(fs.statSync(filePath).mtimeMs, 1000);
   });
 });

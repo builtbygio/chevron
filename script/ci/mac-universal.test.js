@@ -9,10 +9,14 @@
  * Run: node --test script/ci/mac-universal.test.js
  */
 
-const { describe, it } = require('node:test');
+const { describe: suite, it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
+
+// The merge needs lipo, so it only ever runs on macOS, and it compares POSIX
+// paths throughout.
+const describe = process.platform === 'win32' ? suite.skip : suite;
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const { makeTempDir } = require(path.join(ROOT, 'script', 'lib', 'temp-dir'));

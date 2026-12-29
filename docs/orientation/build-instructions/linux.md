@@ -77,7 +77,7 @@ GitHub Actions (`.github/workflows/ci.yml`):
 |-----|--------|------|
 | `build-and-smoke-linux` | `ubuntu-latest` (x64) | Bootstrap, build, xvfb smoke, **AppImage** |
 
-CI is **Linux x64 only**. The job uploads `.AppImage` (`chevron-linux-x64`). There is no arm64 job. `.deb` / `.rpm` / tarball are not built in CI.
+Windows x64 has its own job ([windows.md](./windows.md)). The Linux job uploads `.AppImage` (`chevron-linux-x64`). There is no arm64 job. `.deb` / `.rpm` / tarball are not built in CI.
 
 ---
 

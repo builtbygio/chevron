@@ -94,7 +94,12 @@ function plantLive(name) {
   return new Promise(resolve => server.listen(p, () => resolve(p)));
 }
 
-describe('stale socket sweep', () => {
+// Windows uses named pipes, which leave no file behind to sweep.
+const NEEDS_SOCKET_FILES = {
+  skip: process.platform === 'win32' && 'no socket files on Windows'
+};
+
+describe('stale socket sweep', NEEDS_SOCKET_FILES, () => {
   it('removes sockets nothing is listening on', async () => {
     const a = await plantStale('atom-aaaaaaaaaaaa.sock');
     const b = await plantStale('atom-bbbbbbbbbbbb.sock');

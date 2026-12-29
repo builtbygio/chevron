@@ -15,7 +15,7 @@ This is a **modernization 1.0**, published as an **unsigned preview**. It is not
 | Security | Phase S **Option C** — editor Chromium `sandbox: false` (intentional). Community privileged `require` restricted by default. |
 | Updates | **GitHub Releases** (this page). In-app Check for Update opens the download page; it does **not** silent-install unsigned bits. |
 | Signing | **None** (unsigned Linux preview). |
-| Platforms | **Linux x64 only** — CI and GitHub Releases no longer build macOS or Windows. |
+| Platforms | **Linux x64 only** — the only packages on GitHub Releases. CI also builds and tests Windows x64, without publishing it. |
 
 See [package-ecosystem-strategy.md](../decisions/package-ecosystem-strategy.md) and [security-phase-s-decision.md](../decisions/security-phase-s-decision.md).
 
@@ -26,7 +26,7 @@ Deferred on purpose (not blockers for this tag):
 - Package host v2 / sandboxed community packages
 - ~~Mass-fork of `language-*` off `atom/*`~~ **done** ([#79](https://github.com/builtbygio/chevron/issues/79))
 - ~~`@electron/packager` migration~~ **done** (`@electron/packager` 20.3.0; see [packaging.md](./packaging.md))
-- Custom V8 snapshot: Linux and macOS ship stock; Windows may generate one (`CHEVRON_FORCE_MKSNAPSHOT=1` retries a skip). See [packaging.md](./packaging.md)
+- Custom V8 snapshot: every platform ships stock (`CHEVRON_FORCE_MKSNAPSHOT=1` retries a skip). See [packaging.md](./packaging.md)
 - Codesign / notarization / Squirrel install feed
 
 In-app updates come from these releases through electron-updater once a build is signed: [auto-update.md](./auto-update.md).

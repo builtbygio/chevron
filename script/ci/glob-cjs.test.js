@@ -4,6 +4,7 @@ const { describe, it } = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { promisify } = require('util');
 
 const { makeTempDir, removeTempDir } = require('../lib/temp-dir');
@@ -40,7 +41,8 @@ describe('glob 14 CJS shim', () => {
       const fromPromisify = await promisify(glob)('*.txt', { cwd: root });
       assert.deepEqual(fromPromisify, ['a.txt']);
 
-      const ns = await import(path.join(__dirname, '..', '..', 'vendor', 'glob-cjs', 'index.js'));
+      const index = path.join(__dirname, '..', '..', 'vendor', 'glob-cjs', 'index.js');
+      const ns = await import(pathToFileURL(index).href);
       assert.equal(typeof ns.hasMagic, 'function');
       assert.equal(ns.hasMagic('*.txt'), true);
     } finally {

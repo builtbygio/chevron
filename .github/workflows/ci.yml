@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       no_cache_build:
-        description: 'Bootstrap and build from an empty dependency cache (Linux x64)'
+        description: 'Bootstrap and build from an empty dependency cache (Linux and Windows x64)'
         type: boolean
         default: false
 
@@ -44,7 +44,7 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Docs-only detector. Gates the Linux build so a markdown-only change does
+  # Docs-only detector. Gates the platform builds so a markdown-only change does
   # not burn a runner proving that prose still compiles.
   #
   # Deliberately a job-level `if:` rather than workflow-level `paths-ignore`:
@@ -115,7 +115,7 @@ jobs:
           if [ "$code" = "true" ]; then
             echo "→ running full build matrix"
           else
-            echo "→ docs-only change: skipping Linux build"
+            echo "→ docs-only change: skipping the platform builds"
           fi
 
   # ---------------------------------------------------------------------------
@@ -207,120 +207,11 @@ jobs:
           cp -a node_modules/. "${GITHUB_WORKSPACE}/node_modules/"
           node -e "console.log('dugite', require.resolve('dugite'))"
 
-      - name: package-require-audit + legacy-transpile + utility-worker unit tests
-        run: |
-          node --test script/ci/package-require-audit.test.js
-          node --test script/ci/jasmine-suite-selection.test.js
-          node --test script/ci/jasmine-summary.test.js
-          node --test script/ci/upstream-tag.test.js
-          node --test script/ci/package-test-dir.test.js
-          node --test script/ci/editor-surfaces.test.js
-          node --test script/ci/spec-helper-real-time.test.js
-          node --test script/ci/release-notes.test.js
-          node --test script/ci/release.test.js
-          node --test script/ci/version-guard.test.js
-          node --test script/ci/legacy-transpile.test.js
-          node --test script/ci/package-pin-policy.test.js
-          node --test script/ci/patch-inventory.test.js
-          node --test script/ci/baseline-1.1.0.test.js
-          node --test script/ci/wave3-gates.test.js
-          node --test script/ci/replace-in-files.test.js
-          node --test script/ci/wave1-ipc-slice.test.js
-          node --test script/ci/wave-ipc-native-theme.test.js
-          node --test script/ci/user-config-path.test.js
-          node --test script/ci/symbols-view-lsp.test.js
-          node --test script/ci/smoke-probe-syntax.test.js
-          node --test script/ci/rg-search-args.test.js
-          node --test script/ci/rg-search-ordering.test.js
-          node --test script/ci/pty-ipc.test.js
-          node --test script/ci/chevron-api-alias.test.js
-          node --test script/ci/lsp-framing.test.js
-          node --test script/ci/lsp-position.test.js
-          node --test script/ci/lsp-inbound-position.test.js
-          node --test script/ci/lsp-trust.test.js
-          node --test script/ci/lsp-command-policy.test.js
-          node --test script/ci/lsp-host-integration.test.js
-          node --test script/ci/lsp-providers.test.js
-          node --test script/ci/lsp-registry.test.js
-          node --test script/ci/lsp-workspace-edit.test.js
-          node --test script/ci/outline.test.js
-          node --test script/ci/lsp-supervision.test.js
-          node --test script/ci/lsp-diagnostics-service.test.js
-          node --test script/ci/bootstrap-contract.test.js
-          node --test script/ci/config-contract.test.js
-          node --test script/ci/docs-only-filter.test.js
-          node --test script/ci/dep-graph.test.js
-          node --test script/ci/github-release-check.test.js
-          node --test script/ci/sca-runtime.test.js
-          node --test script/ci/packaging-policy.test.js
-          node --test script/ci/retarget-copied-symlinks.test.js
-          node --test script/ci/terser-minify.test.js
-          node --test script/ci/glob-cjs.test.js
-          node --test script/ci/fetch-outdated-dependencies.test.js
-          node --test script/ci/custom-element-factory.test.js
-          node --test script/ci/s4-ipc-slice.test.js
-          node --test script/ci/rg-ipc.test.js
-          node --test script/ci/search-engine.test.js
-          node --test script/ci/crash-branding.test.js
-          node --test script/ci/load-tree-sitter-language.test.js
-          node --test script/ci/package-utility-worker.test.js
-          node --test script/ci/clipboard-compat.test.js
-          node --test script/ci/git-utility-host-integration.test.js
-          node --test script/ci/natives-fingerprint.test.js
-          node --test script/ci/fs-ipc-roots.test.js
-          node --test script/ci/derived-constructor-super.test.js
-          node --test script/ci/ipc-inventory.test.js
-          node --test script/ci/debug-ssh-ipc.test.js
-          node --test script/ci/window-ipc-policy.test.js
-          node --test script/ci/ipc-guard.test.js
-          node --test script/ci/lsp-packages-no-privileged-require.test.js
-          node --test script/ci/lsp-start-server-payload.test.js
-          node --test script/ci/ipc-spawn-payloads.test.js
-          node --test script/ci/ipc-write-fs-payloads.test.js
-          node --test script/ci/ipc-ui-payloads.test.js
-          node --test script/ci/main-to-renderer-channels.test.js
-          node --test script/ci/ozone-platform.test.js
-          node --test script/ci/theme-variants.test.js
-          node --test script/ci/mac-universal.test.js
-          node --test script/ci/get-license-text.test.js
-          node --test script/ci/module-cache-determinism.test.js
-          node --test script/ci/update-config.test.js
-          node --test script/ci/auto-update-manager.test.js
-          node --test script/ci/update-notification.test.js
-          node --test script/ci/update-metadata.test.js
-          node --test script/ci/signing-env.test.js
-          node --test script/ci/electron-builder-config.test.js
-          node --test script/ci/autocomplete-follows-active-editor.test.js
-          node --test script/ci/find-packaged-app.test.js
-          node --test script/ci/ensure-ripgrep.test.js
-          node --test script/ci/resolve-rg-path.test.js
-          node --test script/ci/deferred-startup-packages.test.js
-          node --test script/ci/snapshot-startup-packages.test.js
-          node --test script/ci/github-pr-mutations.test.js
-          node --test script/ci/settings-view-openable.test.js
-          node --test script/ci/lsp-host-concurrent-start.test.js
-          node --test script/ci/lsp-host-parentport.test.js
-          node --test script/ci/autocomplete-inflight-hide.test.js
-          node --test script/ci/trust-view-contrast.test.js
-          node --test script/ci/language-stack.test.js
-          node --test script/ci/grammar-inventory.test.js
-          node --test script/ci/no-atom-global.test.js
-          node --test script/ci/spec-harness-globals.test.js
-          node --test script/ci/no-apm.test.js
-          node --test script/ci/no-coffee.test.js
-          node --test script/ci/no-request.test.js
-          node --test script/ci/win32-userdata-name.test.js
-          node --test script/ci/package-id.test.js
-          node --test script/ci/src-typescript-first.test.js
-          node --test script/ci/uri-scheme.test.js
-          node --test script/ci/protocol-handler.test.js
-          node --test script/ci/release-assets.test.js
-          node --test script/ci/no-atom-uri.test.js
-          node --test script/ci/shell-commands.test.js
-          node --test script/ci/reload-watcher-shutdown.test.js
+      - name: Unit tests that need no installed tree
+        run: node script/ci/run-tests.js unit
 
   # ---------------------------------------------------------------------------
-  # Linux x64 — AppImage only. CI and releases are Linux-only.
+  # Linux x64 — AppImage only. Releases are Linux-only.
   # ---------------------------------------------------------------------------
   build-and-smoke-linux:
     name: Linux x64 bootstrap, build, smoke & packages
@@ -426,69 +317,9 @@ jobs:
       - name: Bootstrap
         run: ./script/bootstrap-modern --ci
 
-      # Needs a real node_modules: it walks the installed builtbygio pins.
-      # Cannot live in unit-and-cpm, which never runs a root `npm ci`.
-      - name: Owned packages require chevron, not atom
-        run: node --test script/ci/owned-require-chevron.test.js
-
-      # These walk installed pins / settings-view copy. unit-and-cpm has no root install.
-      - name: Task callers, pin CSON, One Dark settings-view copy
-        run: |
-          node --test script/ci/task-callers.test.js
-          node --test script/ci/pin-cson.test.js
-          node --test script/ci/chevron-dark-themes.test.js
-          node --test script/ci/theme-migration.test.js
-          node --test script/ci/package-requires-resolve.test.js
-          node --test script/ci/accumulator-relay-prop.test.js
-          node --test script/ci/theme-custom-properties.test.js
-          node --test script/ci/theme-variables-eliminated.test.js
-          node --test script/ci/temp-dir-hygiene.test.js
-          node --test script/ci/ci-runs-every-test.test.js
-          node --test script/ci/keymap-vendored.test.js
-          node --test script/ci/bundled-packages.test.js
-          node --test script/ci/cpm-caller-flags.test.js
-          node --test script/ci/no-shipped-language-servers.test.js
-          node --test script/ci/no-dev-tooling-in-installer.test.js
-          node --test script/ci/service-hub.test.js
-
-      # These need a real node_modules: github-8b reads node_modules/github,
-      # lsp-builtin-discover resolves servers out of it
-      # requires event-kit and jasmine-node-coffee requires underscore /
-      # jasmine-node. unit-and-cpm never installs the root package.json.
-      - name: Installed pin contracts (github 8B, LSP discovery, first-mate)
-        run: |
-          node --test script/ci/github-8b.test.js
-          node --test script/ci/lsp-builtin-discover.test.js
-          node --test script/ci/language-server-scopes.test.js
-          node --test script/ci/lsp-late-registration.test.js
-          node --test script/ci/package-profiler.test.js
-          node --test script/ci/editor-gaps.test.js
-          node --test script/ci/config-precedence.test.js
-          node --test script/ci/root-config-trust.test.js
-          node --test script/ci/lsp-workspace-symbols.test.js
-          node --test script/ci/inlay-hints.test.js
-          node --test script/ci/large-file-mode.test.js
-          node --test script/ci/pty-host-integration.test.js
-          node --test script/ci/change-proposal.test.js
-          node --test script/ci/tasks.test.js
-          node --test script/ci/agent-session.test.js
-          node --test script/ci/agent-permission-prompt.test.js
-          node --test script/ci/task-transcript.test.js
-          node --test script/ci/enclosing-scopes.test.js
-          node --test script/ci/editorconfig.test.js
-          node --test script/ci/lsp-start-event.test.js
-          node --test script/ci/lsp-navigation-highlights.test.js
-          node --test script/ci/grammar-selectors.test.js
-          node --test script/ci/tree-sitter-chunk-reader.test.js
-          node --test script/ci/tree-view-fs-shim.test.js
-          node --test script/ci/inline-blame.test.js
-          node --test script/ci/patch-line-numbers.test.js
-          node --test script/ci/bundled-issue-repo.test.js
-          node --test script/ci/commit-detail-open.test.js
-          node --test script/ci/jasmine-node-coffee.test.js
-          node --test script/ci/patch-inventory.test.js
-          node --test script/ci/wave3-gates.test.js
-          node --test script/ci/menu-uri-openers.test.js
+      # Need a real node_modules, which unit-and-cpm never installs.
+      - name: Tests that need the installed tree
+        run: node script/ci/run-tests.js installed
 
       - name: Build + package (AppImage)
         run: |
@@ -498,29 +329,9 @@ jobs:
             --create-appimage
           ls -la out/*.AppImage
 
-      # Asserts on out/app, so it has to follow the build: no bundled package
-      # ships .less, and no per-theme-pair compile cache is warmed.
-      - name: Compiled stylesheet contract
-        run: |
-          node --test script/ci/compiled-styles.test.js
-          node --test script/ci/user-stylesheet-compiles.test.js
-          node --test script/ci/lsp-no-server-notice.test.js
-          node --test script/ci/install-panel.test.js
-          node --test script/ci/autocomplete-stale-marker.test.js
-          node --test script/ci/package-main-resolution.test.js
-          node --test script/ci/prebuild-archives.test.js
-          node --test script/ci/find-clangd.test.js
-          node --test script/ci/theme-variable-conversion.test.js
-          node --test script/ci/settings-view-package-identity.test.js
-          node --test script/ci/settings-view-methods.test.js
-          node --test script/ci/settings-view-links.test.js
-          node --test script/ci/nested-modules-preserved.test.js
-          node --test script/ci/dependencies-fingerprint.test.js
-          node --test script/ci/socket-cleanup.test.js
-          node --test script/ci/unload-handshake.test.js
-          node --test script/ci/custom-element-upgrade.test.js
-          node --test script/ci/lsp-hover-markdown.test.js
-          node --test script/ci/lsp-trust-prompt.test.js
+      # Assert on out/app, so they have to follow the build.
+      - name: Tests of the built app
+        run: node script/ci/run-tests.js packaged
 
       - name: Launch smoke test (Xvfb)
         run: xvfb-run -a node script/ci/smoke-test.js
@@ -551,6 +362,105 @@ jobs:
           path: |
             out/startup.js
             ${{ github.workspace }}/npm-debug.log
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # Windows x64: bootstrap, build, smoke. Nothing is published from here, and a
+  # release does not wait for it (docs/reference/releases.md).
+  # ---------------------------------------------------------------------------
+  build-and-smoke-windows:
+    name: Windows x64 bootstrap, build & smoke
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # Pinned rather than windows-latest: the image decides the Visual Studio
+    # version, and node-gyp has to know it. This one has Visual Studio 2026.
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        # bootstrap-modern and with-modern-env are bash; the image has Git Bash.
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Enable pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Use Node 24 (bootstrap host; app deps via pnpm)
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Use Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install setuptools (distutils for node-gyp)
+        run: python -m pip install --upgrade pip setuptools
+
+      - name: Rewrite git ssh URLs to https
+        run: |
+          git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
+          git config --global --add url."https://github.com/".insteadOf "git@github.com:"
+          git config --global --add url."https://github.com/".insteadOf "git://github.com/"
+
+      - name: Resolve Electron version
+        id: meta
+        run: echo "electron=$(node -p "require('./package.json').electronVersion")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Electron binaries and headers
+        uses: actions/cache@v5
+        with:
+          path: |
+            ${{ github.workspace }}/.cache/electron
+            ~/AppData/Local/electron
+            ~/AppData/Local/node-gyp
+          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ steps.meta.outputs.electron }}
+          restore-keys: |
+            electron-${{ runner.os }}-${{ runner.arch }}-
+            electron-${{ runner.os }}-
+
+      - name: Cache npm + node_modules (enables native rebuild skip)
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/AppData/Local/npm-cache
+            ~/AppData/Local/pnpm/store
+            node_modules
+            script/node_modules
+            cpm/node_modules
+          key: nm-${{ runner.os }}-${{ runner.arch }}-node24-${{ hashFiles('pnpm-lock.yaml', 'script/package-lock.json', 'cpm/package-lock.json') }}-e${{ steps.meta.outputs.electron }}
+          restore-keys: |
+            nm-${{ runner.os }}-${{ runner.arch }}-node24-
+
+      - name: Bootstrap
+        run: ./script/bootstrap-modern --ci
+
+      # unit too: the asar unpack globs were wrong only on Windows, and the
+      # test that covers them is a unit test.
+      - name: Unit tests, and tests that need the installed tree
+        run: node script/ci/run-tests.js unit installed
+
+      - name: Build
+        run: ./script/with-modern-env ./script/build --no-bootstrap
+
+      - name: Tests of the built app
+        run: node script/ci/run-tests.js packaged
+
+      - name: Launch smoke test
+        run: node script/ci/smoke-test.js
+
+      - name: Playwright e2e
+        run: npx --prefix script playwright test --config script/e2e/playwright.config.js
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: playwright-${{ runner.os }}-${{ runner.arch }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/playwright-report
           if-no-files-found: ignore
 
   # ---------------------------------------------------------------------------
@@ -613,24 +523,37 @@ jobs:
   # current -- so a tree first restored through a restore-keys fallback is
   # re-saved under each new key indefinitely (#371).
   #
-  # This job answers one question: does a clean Linux machine build? It
+  # This job answers one question: does a clean machine build? It
   # restores no node_modules. The Electron binary cache is kept -- it holds
   # downloads, not dependency resolution, and cannot hide a missing module.
   #
   # Weekly on master, or on demand via the no_cache_build dispatch input.
   # ---------------------------------------------------------------------------
   build-no-cache:
-    name: No-cache build (Linux x64)
+    name: No-cache build (${{ matrix.name }})
     if: >-
       github.event_name == 'schedule' ||
       (github.event_name == 'workflow_dispatch' && inputs.no_cache_build)
-    runs-on: ubuntu-latest
+    strategy:
+      # One platform failing says nothing about the other.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x64
+            os: ubuntu-latest
+          - name: Windows x64
+            os: windows-2025
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - uses: actions/checkout@v5
 
       - name: Install system build dependencies
+        if: runner.os == 'Linux'
         run: |
           set -euo pipefail
           # Drop flaky third-party apt mirrors (e.g. Google Chrome) that break
@@ -702,6 +625,8 @@ jobs:
             ${{ github.workspace }}/.cache/electron
             ~/.cache/electron
             ~/.cache/node-gyp
+            ~/AppData/Local/electron
+            ~/AppData/Local/node-gyp
           key: electron-${{ runner.os }}-${{ runner.arch }}-${{ steps.meta.outputs.electron }}
 
       - name: Assert no dependency tree was restored
@@ -722,4 +647,9 @@ jobs:
         run: ./script/with-modern-env ./script/build --no-bootstrap
 
       - name: Launch smoke test (Xvfb)
+        if: runner.os == 'Linux'
         run: xvfb-run -a node script/ci/smoke-test.js
+
+      - name: Launch smoke test
+        if: runner.os == 'Windows'
+        run: node script/ci/smoke-test.js

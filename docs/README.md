@@ -56,7 +56,7 @@ Always use `./script/bootstrap-modern` (host Node 24 + Python 3.12). See root [R
 | [packaging.md](./reference/packaging.md) | Packaging + startup snapshot + macOS universal bundle |
 | [os-integration.md](./reference/os-integration.md) | Wayland default, follow-system theme, universal macOS bundle |
 | [auto-update.md](./reference/auto-update.md) | electron-updater against GitHub Releases; signing and notarization secrets |
-| [startup-snapshot-plan.md](./reference/startup-snapshot-plan.md) | Snapshot: Linux and macOS stock; Windows still generates. Body is the 2026-08 investigation |
+| [startup-snapshot-plan.md](./reference/startup-snapshot-plan.md) | Snapshot: stock on every platform. Body is the 2026-08 investigation |
 | [build-modernization.md](./reference/build-modernization.md) | Bootstrap/build streams |
 | [bootstrap-report.md](./reference/bootstrap-report.md) | Bootstrap current state |
 | [bootstrap-patch-matrix.md](./reference/bootstrap-patch-matrix.md) | Patch matrix for Electron/Node/native pin changes |
