@@ -21,8 +21,10 @@ else
   popd > /dev/null
 fi
 
+# `call` keeps cmd from stripping the outer quotes, which breaks the command as
+# soon as both the install folder and a file name have a space in them.
 if [ "$(uname -o)" == "Msys" ] || [[ $(uname -r) == *-Microsoft ]]; then
-  cmd.exe //C "$ATOMCMD" "$@" # Msys amd WSL think /C is a Windows path...
+  cmd.exe //C call "$ATOMCMD" "$@" # Msys amd WSL think /C is a Windows path...
 else
-  cmd.exe /C "$ATOMCMD" "${ARGS[@]}" # Cygwin does not
+  cmd.exe /C call "$ATOMCMD" "${ARGS[@]}" # Cygwin does not
 fi

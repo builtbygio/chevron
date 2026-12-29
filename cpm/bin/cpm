@@ -53,8 +53,11 @@ resolve_product() {
       ;;
     MINGW*|MSYS*|CYGWIN*)
       for c in \
-        "$REPO_ROOT/out/Chevron-win32-x64/Chevron.exe" \
-        "$REPO_ROOT/out/Chevron.exe"
+        "$REPO_ROOT/out/Chevron x64/chevron.exe" \
+        "$CPM_ROOT/../../../chevron.exe" \
+        "$CPM_ROOT/../../../chevron-beta.exe" \
+        "$CPM_ROOT/../../../chevron-nightly.exe" \
+        "$CPM_ROOT/../../../chevron-dev.exe"
       do
         if [ -f "$c" ]; then echo "$c"; return; fi
       done
