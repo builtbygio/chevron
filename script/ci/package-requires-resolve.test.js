@@ -79,7 +79,7 @@ describe('bundled package relative requires resolve', () => {
           // and superstring's browser shim.
           if (/snippet-body$|\.\/browser$/.test(spec)) continue;
           // A benchmark script, not shipped code.
-          if (/\/(script|benchmarks?)\//.test(file)) continue;
+          if (/[\\/](script|benchmarks?)[\\/]/.test(file)) continue;
           if (!resolves(file, spec)) {
             broken.push(`${path.relative(ROOT, file)} -> ${spec}`);
           }

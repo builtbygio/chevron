@@ -145,6 +145,9 @@ function commitFor(summary) {
   return { sha: 'b'.repeat(40), author: 'Gio', authorMail: 'g@x', authorTime: 1700000000, summary, uncommitted: false };
 }
 
+// Editor paths and working directories have native separators.
+const WORKDIR = path.normalize('/repo');
+
 function harness({ lineCount = 3, filePath = '/repo/a.txt', blame, largeFile = false, loading = false } = {}) {
   const editorEmitter = new Emitter();
   const bufferEmitter = new Emitter();
@@ -155,7 +158,7 @@ function harness({ lineCount = 3, filePath = '/repo/a.txt', blame, largeFile = f
 
   const editor = {
     getElement: () => element,
-    getPath: () => filePath,
+    getPath: () => filePath && path.normalize(filePath),
     getBuffer: () => ({
       getLineCount: () => lineCount,
       lineLengthForRow: () => 5,
@@ -197,7 +200,7 @@ function harness({ lineCount = 3, filePath = '/repo/a.txt', blame, largeFile = f
       return blame || { lines: [commitFor('First'), commitFor('Second'), commitFor('Third')] };
     }
   };
-  const context = { getRepository: () => repo, getWorkingDirectory: () => '/repo' };
+  const context = { getRepository: () => repo, getWorkingDirectory: () => WORKDIR };
   const configEmitter = new Emitter();
   const settings = { 'github.inlineBlame': true };
   const config = {
@@ -228,7 +231,7 @@ function harness({ lineCount = 3, filePath = '/repo/a.txt', blame, largeFile = f
     },
     tooltips: { add: () => ({ dispose() {} }) },
     contextPool: {
-      withResidentContexts: cb => [cb('/repo', context)],
+      withResidentContexts: cb => [cb(WORKDIR, context)],
       onDidUpdateRepository: () => ({ dispose() {} }),
       onDidChangeRepositoryState: cb => poolEmitter.on('state', cb),
       onDidChangePoolContexts: () => ({ dispose() {} })
@@ -362,8 +365,8 @@ describe('InlineBlameController', () => {
     let release;
     const h = harness();
     h.controller.contextPool.withResidentContexts = cb => [
-      cb('/repo', {
-        getWorkingDirectory: () => '/repo',
+      cb(WORKDIR, {
+        getWorkingDirectory: () => WORKDIR,
         getRepository: () => ({
           isPresent: () => true,
           getBlame: () => new Promise(resolve => {

@@ -44,7 +44,8 @@ const { parseTasks, shellInvocation } = loadTs(
   path.join(ROOT, 'src', 'tasks.ts')
 );
 
-const PROJECT = path.join(path.sep, 'repo', 'a');
+// resolve, not join: on Windows a project root has a drive letter.
+const PROJECT = path.resolve(path.sep, 'repo', 'a');
 
 describe('reading a tasks file', () => {
   it('reads the ordinary case', () => {

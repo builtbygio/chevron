@@ -13,6 +13,10 @@ spec/fixtures/sample.js text eol=lf
 spec/fixtures/sample.less text eol=lf
 spec/fixtures/sample.txt text eol=lf
 
+# Generated with LF, and theme-custom-properties.test.js compares them byte
+# for byte.
+packages/*/styles/custom-properties.less text eol=lf
+
 # Windows bash scripts are also Unix LF endings
 *.sh		eol=lf
 

@@ -7,6 +7,8 @@
 
 const { describe, it } = require('node:test');
 const assert = require('assert');
+const path = require('path');
+const { pathToFileURL } = require('url');
 const {
   normalizeWorkspaceEdit,
   sortEditsDescending,
@@ -28,9 +30,11 @@ const {
 
 describe('workspace edit normalize', () => {
   it('merges changes map', () => {
+    // A Windows file URL needs a drive letter.
+    const uri = pathToFileURL(path.resolve('/tmp/a.ts')).href;
     const docs = normalizeWorkspaceEdit({
       changes: {
-        'file:///tmp/a.ts': [
+        [uri]: [
           {
             range: {
               start: { line: 0, character: 0 },

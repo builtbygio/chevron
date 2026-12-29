@@ -169,7 +169,8 @@ describe('node debug adapter', () => {
       try {
         child.kill('SIGKILL');
       } catch (_) {}
-      fs.rmSync(dir, { recursive: true, force: true });
+      // Windows refuses to delete a folder a killed child has not let go of yet.
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
     }
   });
 });

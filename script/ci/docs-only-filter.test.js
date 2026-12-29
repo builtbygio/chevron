@@ -25,6 +25,11 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCRIPT = path.join(ROOT, 'script', 'ci', 'docs-only-changed.sh');
 
+// The filter runs in the Linux `changes` job; Windows cannot execute a .sh.
+const NEEDS_SH = {
+  skip: process.platform === 'win32' && 'the filter only runs on Linux'
+};
+
 function classify(paths) {
   return cp
     .execFileSync(SCRIPT, { input: paths.join('\n'), encoding: 'utf8' })
@@ -32,20 +37,20 @@ function classify(paths) {
 }
 
 describe('docs-only CI filter', () => {
-  it('treats a docs-only change as docs-only', () => {
+  it('treats a docs-only change as docs-only', NEEDS_SH, () => {
     assert.strictEqual(
       classify(['docs/README.md', 'CHANGELOG.md', 'docs/reference/x.md']),
       'true'
     );
   });
 
-  it('treats any code file as code', () => {
+  it('treats any code file as code', NEEDS_SH, () => {
     assert.strictEqual(classify(['package.json', 'docs/a.md']), 'false');
     assert.strictEqual(classify(['src/workspace.js']), 'false');
     assert.strictEqual(classify(['.github/workflows/ci.yml']), 'false');
   });
 
-  it('does not change its answer with the size of the change', () => {
+  it('does not change its answer with the size of the change', NEEDS_SH, () => {
     // The regression: identical shape, 5000 files instead of 2.
     const big = ['package.json'];
     for (let i = 0; i < 5000; i++) big.push(`packages/p/lib/f${i}.js`);
@@ -60,7 +65,7 @@ describe('docs-only CI filter', () => {
     assert.strictEqual(classify(bigDocs), 'true');
   });
 
-  it('treats an empty diff as code (fail safe)', () => {
+  it('treats an empty diff as code (fail safe)', NEEDS_SH, () => {
     assert.strictEqual(classify([]), 'false');
   });
 

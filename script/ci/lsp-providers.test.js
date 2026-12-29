@@ -7,6 +7,8 @@
 
 const { describe, it } = require('node:test');
 const assert = require('assert');
+const path = require('path');
+const { pathToFileURL } = require('url');
 const {
   mapCompletionItem,
   mapCompletionResult
@@ -56,7 +58,8 @@ describe('markup', () => {
 describe('definition normalize', () => {
   it('handles single Location', () => {
     const locs = normalizeDefinitionResult({
-      uri: 'file:///tmp/a.ts',
+      // A Windows file URL needs a drive letter.
+      uri: pathToFileURL(path.resolve('/tmp/a.ts')).href,
       range: {
         start: { line: 2, character: 4 },
         end: { line: 2, character: 10 }

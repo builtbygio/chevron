@@ -46,7 +46,7 @@ describe('no deprecated request package', () => {
     const re = /require\(['"]request(?:-promise(?:-native)?)?['"]\)/;
     for (const file of files) {
       const rel = path.relative(ROOT, file);
-      if (rel === 'script/ci/no-request.test.js') continue;
+      if (file === __filename) continue;
       const text = fs.readFileSync(file, 'utf8');
       if (re.test(text)) hits.push(rel);
     }
