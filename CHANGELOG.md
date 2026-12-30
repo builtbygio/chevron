@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A Windows build can search a project and compile a user stylesheet.** ripgrep, dugite's git and the workers are unpacked from `app.asar`, and the base Less variables ship as Less.
 - **Breakpoints stop in a folder with `~`, `[` or `]` in its path.** Node writes those characters in a script's URL in two ways, and the JavaScript debugger only looked for one.
 - **The Windows command-line launchers work.** Opening a file or folder ran a `node.exe` that Chevron no longer ships, `cpm` looked for Chevron in the wrong folder and fell back to the computer's own Node, and `--wait` closed the Command Prompt it ran in. From Git Bash, a file name with a space failed if the install folder had one too.
+- **Restart and Install Update installs without questions on Windows.** It opened the setup wizard, which asked who to install Chevron for and waited for Finish. Now it installs silently and starts Chevron again. Copies of 1.6.0 and earlier still show the wizard when they are updated that way, but not when they are updated by quitting.
 - **A failed `cpm` command is reported as failed on Windows.** It always exited 0, so settings showed a failed uninstall as done.
 
 ## [1.7.0] — 2026-11-10

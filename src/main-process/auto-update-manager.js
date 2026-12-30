@@ -358,7 +358,9 @@ module.exports = class AutoUpdateManager extends EventEmitter {
   install() {
     if (this.testMode) return;
     if (this.mode === IN_APP && this.updater) {
-      this.updater.quitAndInstall();
+      // Silent, then start again. Without these the Windows installer opens as
+      // a wizard, and asks who to install for. macOS ignores them.
+      this.updater.quitAndInstall(true, true);
       return;
     }
     const { shell } = require('electron');

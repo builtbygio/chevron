@@ -46,7 +46,7 @@ class FakeUpdater extends EventEmitter {
   constructor() {
     super();
     this.feed = null;
-    this.installs = 0;
+    this.installs = [];
     this.checks = 0;
     this.next = null;
   }
@@ -57,8 +57,8 @@ class FakeUpdater extends EventEmitter {
     this.checks++;
     return this.next ? this.next() : Promise.resolve(null);
   }
-  quitAndInstall() {
-    this.installs++;
+  quitAndInstall(...args) {
+    this.installs.push(args);
   }
 }
 
@@ -165,7 +165,8 @@ describe('in-app mode', () => {
       alreadyShown: false
     });
     manager.install();
-    assert.equal(updater.installs, 1);
+    // isSilent, isForceRunAfter: no wizard on Windows, and Chevron comes back.
+    assert.deepEqual(updater.installs, [[true, true]]);
   });
 
   it('reports no update and an error the way the about page expects', () => {
