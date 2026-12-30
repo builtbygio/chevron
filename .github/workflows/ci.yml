@@ -365,8 +365,8 @@ jobs:
           if-no-files-found: ignore
 
   # ---------------------------------------------------------------------------
-  # Windows x64: bootstrap, build, smoke. Nothing is published from here, and a
-  # release does not wait for it (docs/reference/releases.md).
+  # Windows x64: bootstrap, build, installer, smoke. Nothing is published from
+  # here, and a release does not wait for it (docs/reference/releases.md).
   # ---------------------------------------------------------------------------
   build-and-smoke-windows:
     name: Windows x64 bootstrap, build & smoke
@@ -445,11 +445,14 @@ jobs:
       - name: Unit tests, and tests that need the installed tree
         run: node script/ci/run-tests.js unit installed
 
-      - name: Build
-        run: ./script/with-modern-env ./script/build --no-bootstrap
+      - name: Build + package (NSIS installer)
+        run: ./script/with-modern-env ./script/build --no-bootstrap --create-windows-installer
 
-      - name: Tests of the built app
+      - name: Tests of the built app and its installer
         run: node script/ci/run-tests.js packaged
+        env:
+          # Installs Chevron on the runner, then uninstalls it.
+          CHEVRON_TEST_INSTALLER: '1'
 
       - name: Launch smoke test
         run: node script/ci/smoke-test.js

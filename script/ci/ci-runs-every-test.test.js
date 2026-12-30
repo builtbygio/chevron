@@ -31,16 +31,20 @@ const WORKFLOW = fs
   .replace(/\r\n/g, '\n');
 const { GROUPS } = require('./run-tests');
 
-// The run-tests.js groups that one job in ci.yml runs.
-function groupsRunBy(job) {
+// One job's lines in ci.yml.
+function jobBody(job) {
   const start = WORKFLOW.indexOf(`\n  ${job}:\n`);
   assert.ok(start >= 0, `ci.yml has no ${job} job`);
   const rest = WORKFLOW.slice(start + 1);
   const next = rest.slice(1).search(/\n  [a-z][a-z-]*:\n/);
-  const body = next < 0 ? rest : rest.slice(0, next + 1);
-  return [...body.matchAll(/run-tests\.js((?: +[a-z]+)+)/g)].flatMap(m =>
-    m[1].trim().split(/ +/)
-  );
+  return next < 0 ? rest : rest.slice(0, next + 1);
+}
+
+// The run-tests.js groups that one job in ci.yml runs.
+function groupsRunBy(job) {
+  return [
+    ...jobBody(job).matchAll(/run-tests\.js((?: +[a-z]+)+)/g)
+  ].flatMap(m => m[1].trim().split(/ +/));
 }
 
 describe('CI runs every test file', () => {
@@ -72,6 +76,17 @@ describe('CI runs every test file', () => {
     ];
     assert.deepEqual(linux.sort(), all);
     assert.deepEqual(groupsRunBy('build-and-smoke-windows').sort(), all);
+  });
+
+  // windows-installer.test.js skips itself without the variable, because it
+  // installs Chevron for real. A skip is green, so check that CI sets it.
+  it('builds the Windows installer and turns its test on', () => {
+    const job = jobBody('build-and-smoke-windows');
+    assert.match(job, /script\/build [^\n]*--create-windows-installer/);
+    assert.match(
+      job,
+      /run-tests\.js packaged\n +env:\n(?: +#[^\n]*\n)* +CHEVRON_TEST_INSTALLER: '1'\n/
+    );
   });
 
   it('does not name a test file that no longer exists', () => {

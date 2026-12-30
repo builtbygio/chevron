@@ -212,7 +212,8 @@ const GROUPS = {
     'custom-element-upgrade',
     'lsp-hover-markdown',
     'lsp-trust-prompt',
-    'windows-commands'
+    'windows-commands',
+    'windows-installer'
   ]
 };
 

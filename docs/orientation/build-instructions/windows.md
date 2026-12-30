@@ -61,7 +61,7 @@ After a successful Windows build under `out/`:
 | `Chevron/` or `Chevron x64/` | Unpacked Electron app (`chevron.exe`) |
 | `chevron-x64-windows.zip` | Compressed app directory (`--compress-artifacts`) |
 
-The NSIS installer (`--create-windows-installer`) is optional, and CI does not build it.
+The NSIS installer (`--create-windows-installer`) is optional. CI builds and tests it, and does not publish it.
 
 ### Commands
 
@@ -79,7 +79,9 @@ out\Chevron x64\chevron.exe
 
 ## CI
 
-`build-and-smoke-windows` in `.github/workflows/ci.yml` runs on `windows-2025` (Visual Studio 2026): bootstrap, build, the `script/ci` tests, the smoke test and Playwright. The weekly no-cache build covers Windows too. Nothing is published from these jobs; releases are Linux x64 only.
+`build-and-smoke-windows` in `.github/workflows/ci.yml` runs on `windows-2025` (Visual Studio 2026): bootstrap, build, the installer, the `script/ci` tests, the smoke test and Playwright. The weekly no-cache build covers Windows too, without the installer. Nothing is published from these jobs; releases are Linux x64 only.
+
+`script/ci/windows-installer.test.js` installs Chevron, installs it again over itself, and uninstalls it, checking PATH each time. It skips unless `CHEVRON_TEST_INSTALLER=1` is set, because it does this for real, and it stops if Chevron is already installed.
 
 ---
 
