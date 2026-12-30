@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **CI builds and tests Windows x64 again.** A `windows-2025` job runs bootstrap, build, the smoke test and Playwright on every code change, and the weekly no-cache build covers Windows too. Linux and Windows take their test lists from `script/ci/run-tests.js`, so a check cannot be left out on one of them. The Windows job also builds the installer, then installs, reinstalls and uninstalls Chevron with it. On Windows, a smoke test that never reaches the editor checks is a failure. Releases are still Linux x64 only.
+- **CI builds and tests Windows x64 again.** A `windows-2025` job runs bootstrap, build, the smoke test and Playwright on every code change, and the weekly no-cache build covers Windows too. Linux and Windows take their test lists from `script/ci/run-tests.js`, so a check cannot be left out on one of them. The Windows job also builds the installer, then installs, updates, reinstalls and uninstalls Chevron with it. It updates a published v1.6.0 to the new build too. On Windows, a smoke test that never reaches the editor checks is a failure. Releases are still Linux x64 only.
 - **Windows builds use Electron's stock V8 snapshot**, as Linux and macOS builds do. `electron-link` cannot parse newer class syntax in the app, so the build failed after packaging. `CHEVRON_FORCE_MKSNAPSHOT=1` retries.
 
 ### Fixed

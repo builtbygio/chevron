@@ -50,6 +50,10 @@ macOS signs with hardened runtime and `resources/mac/entitlements.plist` (JIT, u
 
 ## Testing an update
 
+CI does this on Windows, from a local feed: the published v1.6.0 updates to the new build when it quits (`script/ci/windows-update.test.js`), and the new build updates itself through **Restart and Install Update** (`script/ci/windows-installer.test.js`). Not covered: reading the feed from GitHub, downloading only the changed parts of an installer, and signed builds.
+
+By hand:
+
 1. Build twice with different versions (`CHEVRON_RELEASE_VERSION=1.4.1 ./script/build …`), producing the newer installer/zip and its `latest*.yml`.
 2. Serve the newer artifacts from a directory over HTTP.
 3. Run the older build with `CHEVRON_UPDATE_FEED_URL` pointing at it and choose **Check for Update**.

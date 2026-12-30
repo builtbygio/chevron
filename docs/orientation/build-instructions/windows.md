@@ -81,7 +81,7 @@ out\Chevron x64\chevron.exe
 
 `build-and-smoke-windows` in `.github/workflows/ci.yml` runs on `windows-2025` (Visual Studio 2026): bootstrap, build, the installer, the `script/ci` tests, the smoke test and Playwright. The weekly no-cache build covers Windows too, without the installer. Nothing is published from these jobs; releases are Linux x64 only.
 
-`script/ci/windows-installer.test.js` installs Chevron, installs it again over itself, and uninstalls it, checking PATH each time. It skips unless `CHEVRON_TEST_INSTALLER=1` is set, because it does this for real, and it stops if Chevron is already installed.
+`script/ci/windows-installer.test.js` installs Chevron, has it update itself, installs it again over itself, and uninstalls it, checking PATH each time. `script/ci/windows-update.test.js` installs the published v1.6.0 and has it update itself to the new build. Both skip unless `CHEVRON_TEST_INSTALLER=1` is set, because they do this for real, and they stop if Chevron is already installed.
 
 ---
 
