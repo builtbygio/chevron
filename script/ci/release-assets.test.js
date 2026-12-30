@@ -52,12 +52,12 @@ describe('release assets', () => {
     assert.doesNotMatch(WORKFLOW, /--create-rpm-package/);
     assert.doesNotMatch(WORKFLOW, /build-and-smoke-macos/);
     assert.doesNotMatch(WORKFLOW, /macos-universal/);
-    // Windows is built and tested, but a release neither ships nor waits for it.
+    // Windows and its installer are built and tested, but a release neither
+    // ships nor waits for them.
     assert.doesNotMatch(
       blockAfter('publish-unsigned-preview:', 'needs').join('\n'),
       /windows/
     );
-    assert.doesNotMatch(WORKFLOW, /--create-windows-installer/);
     assert.doesNotMatch(WORKFLOW, /build-and-smoke-linux-arm64/);
     assert.doesNotMatch(WORKFLOW, /ubuntu-24\.04-arm/);
   });
