@@ -11,7 +11,7 @@ Every four hours while `core.automaticallyUpdate` is on, and on **Help › Check
 
 | Build | Mode | Behaviour |
 |-------|------|-----------|
-| Windows (NSIS install) | `in-app` | Downloads the new installer in the background; **Restart and Install Update** (or quitting) runs it silently |
+| Windows (NSIS install) | `in-app` | Downloads the new installer in the background; **Restart and Install Update** runs it silently and starts Chevron again, and quitting runs it silently |
 | Windows (portable zip) | `download-page` | Running the installer would add a second, installed copy and leave this one behind, so the app offers the Releases page. Told apart from an install by the absence of NSIS's `Uninstall Chevron.exe` beside the executable |
 | macOS, signed and notarized | `in-app` | Downloads the universal zip; Squirrel.Mac swaps the bundle on restart |
 | macOS, unsigned preview | `download-page` | Squirrel.Mac refuses unsigned code, so the app offers the Releases page instead |
@@ -49,6 +49,10 @@ Every signing step reads its credentials from the environment under the names el
 macOS signs with hardened runtime and `resources/mac/entitlements.plist` (JIT, unsigned executable memory, no library validation: what Electron and its native modules need), imports the certificate into a throwaway keychain, and deletes the keychain afterwards. The universal bundle is signed once, after the merge (`mac-universal --code-sign`), then notarized and stapled. Windows signs every `.exe` and `.dll` in the app with `@electron/windows-sign`, and electron-builder signs the installer.
 
 ## Testing an update
+
+CI does this on Windows, from a local feed: the published v1.6.0 updates to the new build when it quits (`script/ci/windows-update.test.js`), and the new build updates itself through **Restart and Install Update** (`script/ci/windows-installer.test.js`). Not covered: reading the feed from GitHub, downloading only the changed parts of an installer, and signed builds.
+
+By hand:
 
 1. Build twice with different versions (`CHEVRON_RELEASE_VERSION=1.4.1 ./script/build …`), producing the newer installer/zip and its `latest*.yml`.
 2. Serve the newer artifacts from a directory over HTTP.

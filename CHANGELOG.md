@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **CI builds and tests Windows x64 again.** A `windows-2025` job runs bootstrap, build, the smoke test and Playwright on every code change, and the weekly no-cache build covers Windows too. Linux and Windows take their test lists from `script/ci/run-tests.js`, so a check cannot be left out on one of them. The Windows job also builds the installer, then installs, reinstalls and uninstalls Chevron with it. On Windows, a smoke test that never reaches the editor checks is a failure. Releases are still Linux x64 only.
+- **CI builds and tests Windows x64 again.** A `windows-2025` job runs bootstrap, build, the smoke test and Playwright on every code change, and the weekly no-cache build covers Windows too. Linux and Windows take their test lists from `script/ci/run-tests.js`, so a check cannot be left out on one of them. The Windows job also builds the installer, then installs, updates, reinstalls and uninstalls Chevron with it. It updates a published v1.6.0 to the new build too. On Windows, a smoke test that never reaches the editor checks is a failure. Releases are still Linux x64 only.
 - **Windows builds use Electron's stock V8 snapshot**, as Linux and macOS builds do. `electron-link` cannot parse newer class syntax in the app, so the build failed after packaging. `CHEVRON_FORCE_MKSNAPSHOT=1` retries.
 
 ### Fixed
@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A Windows build can search a project and compile a user stylesheet.** ripgrep, dugite's git and the workers are unpacked from `app.asar`, and the base Less variables ship as Less.
 - **Breakpoints stop in a folder with `~`, `[` or `]` in its path.** Node writes those characters in a script's URL in two ways, and the JavaScript debugger only looked for one.
 - **The Windows command-line launchers work.** Opening a file or folder ran a `node.exe` that Chevron no longer ships, `cpm` looked for Chevron in the wrong folder and fell back to the computer's own Node, and `--wait` closed the Command Prompt it ran in. From Git Bash, a file name with a space failed if the install folder had one too.
+- **Restart and Install Update installs without questions on Windows.** It opened the setup wizard, which asked who to install Chevron for and waited for Finish. Now it installs silently and starts Chevron again. Copies of 1.6.0 and earlier still show the wizard when they are updated that way, but not when they are updated by quitting.
 - **A failed `cpm` command is reported as failed on Windows.** It always exited 0, so settings showed a failed uninstall as done.
 
 ## [1.7.0] — 2026-11-10

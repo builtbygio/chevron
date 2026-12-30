@@ -213,7 +213,8 @@ const GROUPS = {
     'lsp-hover-markdown',
     'lsp-trust-prompt',
     'windows-commands',
-    'windows-installer'
+    'windows-installer',
+    'windows-update'
   ]
 };
 
