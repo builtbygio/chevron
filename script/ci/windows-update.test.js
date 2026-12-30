@@ -17,6 +17,7 @@
 
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { makeTempDir } = require('../lib/temp-dir');
@@ -50,19 +51,21 @@ const PUBLISHED = {
     'JLzVGc/aUuhMDciFQJQDHQ=='
 };
 
-async function download({ url, sha512: expected }, file) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(60000) });
-      if (!response.ok) throw new Error(`${response.status} from ${url}`);
-      const data = Buffer.from(await response.arrayBuffer());
-      assert.equal(sha512(data), expected, `${url} is not the release's file`);
-      return fs.writeFileSync(file, data);
-    } catch (error) {
-      if (attempt === 3) throw error;
-      console.log(`download failed, trying again: ${error.message}`);
-    }
-  }
+// Nothing runs the file before its hash has been checked.
+function download({ url, sha512: expected }, file) {
+  const result = spawnSync(
+    'curl',
+    [
+      ...['--fail', '--location', '--silent', '--show-error'],
+      ...['--max-time', '60', '--retry', '2', '--retry-all-errors'],
+      ...['--output', file, url]
+    ],
+    { encoding: 'utf8' }
+  );
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stderr);
+  const actual = sha512(fs.readFileSync(file));
+  assert.equal(actual, expected, `${url} is not the release's file`);
 }
 
 describe('Windows update from a published version', { skip }, () => {
@@ -76,7 +79,7 @@ describe('Windows update from a published version', { skip }, () => {
     assertReady();
     pathBefore = userPath();
     const setup = path.join(makeTempDir('chevron-published-'), 'setup.exe');
-    await download(PUBLISHED, setup);
+    download(PUBLISHED, setup);
     started = true;
     const entry = install(setup);
     assert.equal(entry.DisplayVersion, PUBLISHED.version);
